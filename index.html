@@ -1,0 +1,2897 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>專注力大挑戰 — 三合一衝動控制小遊戲</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap');
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Noto Sans TC', 'Inter', system-ui, -apple-system, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    .pump-btn {
+      transition: transform 0.05s ease, box-shadow 0.05s ease, background-color 0.15s ease;
+    }
+    .pump-btn:active, .pump-btn.pressed {
+      transform: translateY(4px) scale(0.97);
+      box-shadow: 0 2px 0 0 #b45309 !important;
+    }
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .game-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .game-card:hover {
+      transform: translateY(-4px);
+    }
+    @keyframes notifPopIn {
+      0% { opacity: 0; transform: translateY(-18px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .notif-enter {
+      animation: notifPopIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .shake-x {
+      animation: shakeX 0.28s ease;
+    }
+    @keyframes popFloat {
+      0% { opacity: 1; transform: translateY(0) scale(0.95); }
+      100% { opacity: 0; transform: translateY(-34px) scale(1.06); }
+    }
+    .float-feedback {
+      animation: popFloat 0.65s ease-out forwards;
+    }
+    .stroop-word-pop {
+      animation: notifPopIn 0.15s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 flex flex-col h-screen w-screen overflow-hidden">
+
+  <!-- ========================================================= -->
+  <!-- VIEW 0: GAME HUB (大廳選擇頁面)                              -->
+  <!-- ========================================================= -->
+  <section id="viewHub" class="flex-1 flex flex-col h-full w-full overflow-y-auto bg-gradient-to-br from-sky-100 via-amber-50 to-rose-100">
+    <!-- Hub Header -->
+    <header class="shrink-0 px-5 sm:px-8 py-3.5 bg-white/85 backdrop-blur-md border-b border-amber-200/80 shadow-sm sticky top-0 z-20">
+      <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="text-2xl sm:text-3xl">🎮</span>
+          <div>
+            <h1 class="text-lg sm:text-2xl font-black text-slate-900 leading-tight tracking-tight">專注力大挑戰：三合一衝動控制遊戲</h1>
+            <p class="text-xs sm:text-sm font-bold text-slate-500">選一款小遊戲，測試你的自制力、反應抑制與干擾控制！</p>
+          </div>
+        </div>
+        <button id="hubMuteBtn" type="button" aria-label="切換音效" title="切換音效" class="bg-white hover:bg-amber-50 border-2 border-slate-200 text-slate-800 font-black px-3.5 py-2 rounded-xl shadow-sm flex items-center gap-1.5 text-sm transition active:scale-95 cursor-pointer">
+          <span id="hubMuteIcon">🔊</span>
+          <span class="hidden sm:inline">音效</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hub Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-5 sm:px-8 py-6 sm:py-8 flex flex-col justify-center gap-6">
+      <!-- Hero Title Strip -->
+      <div class="text-center max-w-3xl mx-auto">
+        <div class="inline-flex items-center gap-2 bg-white/90 border border-amber-300 text-amber-800 text-xs sm:text-sm font-black px-4 py-1.5 rounded-full shadow-sm mb-2.5">
+          <span>🧠 心理學衝動控制訓練</span>
+          <span>•</span>
+          <span>選擇關卡立即開始</span>
+        </div>
+        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">今天想挑戰哪一關？</h2>
+      </div>
+
+      <!-- Large 3-Card Arcade Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-7 items-stretch">
+
+        <!-- Card 1: Balloon Blast Bash -->
+        <article class="game-card glass-panel rounded-[2rem] border-4 border-amber-300 shadow-2xl overflow-hidden flex flex-col justify-between min-h-[380px] lg:min-h-[430px]">
+          <div>
+            <div class="bg-gradient-to-br from-amber-300 via-orange-300 to-yellow-200 px-6 py-7 flex flex-col items-center justify-center relative">
+              <span class="absolute top-3.5 left-4 inline-flex items-center bg-white/90 text-amber-800 text-xs font-black px-3 py-1 rounded-full shadow-sm">風險控制 • 1P / 2P</span>
+              <div class="text-6xl sm:text-7xl drop-shadow-md mt-3">🎈</div>
+            </div>
+            <div class="p-6 pb-3">
+              <h3 class="text-2xl sm:text-3xl font-black text-slate-900 mb-2">氣球大爆走</h3>
+              <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-4">
+                10 秒限時狂按打氣，沒有壓力條！超過 85% 隨時會隨機爆裂，靠聽覺與晃動判斷見好就收，紅線量出最大顆就贏。
+              </p>
+              <div id="hubStatBalloon" class="text-xs sm:text-sm font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-2xl px-3.5 py-2.5">
+                尚未遊玩・支援單人對電腦／雙人同機
+              </div>
+            </div>
+          </div>
+          <div class="px-6 pb-6 pt-2">
+            <button type="button" data-open-game="balloon" class="open-game-btn w-full py-4 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-white font-black text-lg shadow-[0_6px_0_0_#c2410c] active:translate-y-1 active:shadow-[0_1px_0_0_#c2410c] transition cursor-pointer">
+              進入氣球大爆走 →
+            </button>
+          </div>
+        </article>
+
+        <!-- Card 2: Notification Battle (Go/No-Go) -->
+        <article class="game-card glass-panel rounded-[2rem] border-4 border-sky-300 shadow-2xl overflow-hidden flex flex-col justify-between min-h-[380px] lg:min-h-[430px]">
+          <div>
+            <div class="bg-gradient-to-br from-sky-300 via-blue-300 to-indigo-200 px-6 py-7 flex flex-col items-center justify-center relative">
+              <span class="absolute top-3.5 left-4 inline-flex items-center bg-white/90 text-sky-800 text-xs font-black px-3 py-1 rounded-full shadow-sm">反應抑制 • Go / No-Go</span>
+              <div class="text-6xl sm:text-7xl drop-shadow-md mt-3">📱</div>
+            </div>
+            <div class="p-6 pb-3">
+              <h3 class="text-2xl sm:text-3xl font-black text-slate-900 mb-2">通知大作戰</h3>
+              <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-4">
+                手機不斷跳出讚、短片推薦與遊戲邀請，只有「重要訊息」才能點！內建新手／進階雙模式，考驗看到刺激先忍住。
+              </p>
+              <div id="hubStatNotif" class="text-xs sm:text-sm font-bold text-sky-900 bg-sky-50 border border-sky-200 rounded-2xl px-3.5 py-2.5">
+                尚未遊玩・結算正確點擊、誤點率、漏接數
+              </div>
+            </div>
+          </div>
+          <div class="px-6 pb-6 pt-2">
+            <button type="button" data-open-game="notif" class="open-game-btn w-full py-4 rounded-2xl bg-gradient-to-b from-sky-400 to-blue-600 hover:from-sky-300 hover:to-blue-500 text-white font-black text-lg shadow-[0_6px_0_0_#1d4ed8] active:translate-y-1 active:shadow-[0_1px_0_0_#1d4ed8] transition cursor-pointer">
+              進入通知大作戰 →
+            </button>
+          </div>
+        </article>
+
+        <!-- Card 3: Color Clash (Stroop) -->
+        <article class="game-card glass-panel rounded-[2rem] border-4 border-rose-300 shadow-2xl overflow-hidden flex flex-col justify-between min-h-[380px] lg:min-h-[430px]">
+          <div>
+            <div class="bg-gradient-to-br from-rose-300 via-pink-300 to-fuchsia-200 px-6 py-7 flex flex-col items-center justify-center relative">
+              <span class="absolute top-3.5 left-4 inline-flex items-center bg-white/90 text-rose-800 text-xs font-black px-3 py-1 rounded-full shadow-sm">干擾控制 • Stroop</span>
+              <div class="text-6xl sm:text-7xl drop-shadow-md mt-3">🎨</div>
+            </div>
+            <div class="p-6 pb-3">
+              <h3 class="text-2xl sm:text-3xl font-black text-slate-900 mb-2">顏色大亂鬥</h3>
+              <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-4">
+                大字寫著「紅」卻是藍色字體——要選出「字體顏色」而非字義！25 題限時加速作答，壓制大腦自動反應。
+              </p>
+              <div id="hubStatStroop" class="text-xs sm:text-sm font-bold text-rose-900 bg-rose-50 border border-rose-200 rounded-2xl px-3.5 py-2.5">
+                尚未遊玩・結算平均反應時間與錯誤率
+              </div>
+            </div>
+          </div>
+          <div class="px-6 pb-6 pt-2">
+            <button type="button" data-open-game="stroop" class="open-game-btn w-full py-4 rounded-2xl bg-gradient-to-b from-rose-400 to-pink-600 hover:from-rose-300 hover:to-pink-500 text-white font-black text-lg shadow-[0_6px_0_0_#be123c] active:translate-y-1 active:shadow-[0_1px_0_0_#be123c] transition cursor-pointer">
+              進入顏色大亂鬥 →
+            </button>
+          </div>
+        </article>
+
+      </div>
+    </main>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 1: 氣球大爆走 (Balloon Blast Bash)                     -->
+  <!-- ========================================================= -->
+  <section id="viewBalloon" class="hidden flex-1 flex flex-col h-full w-full overflow-hidden bg-sky-200">
+    <!-- Top Bar -->
+    <header class="shrink-0 z-20 bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 border-b-4 border-amber-600/40 shadow-md px-3 py-2">
+      <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button type="button" class="back-hub-btn bg-white/95 hover:bg-white text-slate-800 font-black px-2.5 py-1 rounded-xl shadow-sm text-xs sm:text-sm transition active:scale-95 cursor-pointer">
+            ← 大廳
+          </button>
+          <div class="bg-white/95 text-rose-600 font-black px-2.5 py-1 rounded-xl shadow-sm text-xs sm:text-base tracking-tight flex items-center gap-1">
+            <span>🎈</span>
+            <span>氣球大爆走</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-slate-900/20 text-white font-bold px-2.5 py-1 rounded-xl text-xs sm:text-sm">
+            <span id="scoreLeftLabel" class="text-sky-100">玩家</span>
+            <span id="scorePlayer" class="bg-sky-500 text-white px-1.5 py-0.5 rounded-md font-black min-w-[1.5rem] text-center">0</span>
+            <span class="opacity-80">:</span>
+            <span id="scoreBot" class="bg-rose-500 text-white px-1.5 py-0.5 rounded-md font-black min-w-[1.5rem] text-center">0</span>
+            <span id="scoreRightLabel" class="text-rose-100">電腦</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <div class="flex items-center bg-white/90 rounded-xl p-0.5 shadow-sm text-xs font-bold" role="group" aria-label="遊戲模式">
+            <button type="button" data-mode="1p" class="mode-btn px-2.5 py-1 rounded-lg transition bg-amber-500 text-white shadow-sm cursor-pointer">1P 對電腦</button>
+            <button type="button" data-mode="2p" class="mode-btn px-2.5 py-1 rounded-lg transition text-slate-600 hover:bg-amber-100 cursor-pointer">2P 雙人</button>
+          </div>
+
+          <select id="fruitSelect" aria-label="氣球樣式" class="bg-white/90 text-slate-800 text-xs font-bold rounded-xl px-2 py-1.5 shadow-sm border border-amber-300 focus:outline-none cursor-pointer">
+            <option value="watermelon">🍉 西瓜</option>
+            <option value="orange">🍊 橘子</option>
+            <option value="strawberry">🍓 草莓</option>
+            <option value="melon">🍈 哈密瓜</option>
+            <option value="random">🎲 隨機</option>
+          </select>
+
+          <button id="balloonMuteBtn" type="button" aria-label="切換音效" title="切換音效" class="mute-sync-btn bg-white/90 hover:bg-white text-slate-800 font-bold w-8 h-8 rounded-xl shadow-sm flex items-center justify-center text-base transition active:scale-95 cursor-pointer">
+            🔊
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Stage Container -->
+    <main id="stageWrap" class="relative flex-1 w-full overflow-hidden">
+      <canvas id="gameCanvas" class="block w-full h-full"></canvas>
+
+      <!-- Start / Result Modal Overlay -->
+      <div id="overlay" class="absolute inset-0 z-10 flex items-center justify-center p-4 bg-slate-900/35 transition-opacity duration-200">
+        <!-- Start Card -->
+        <div id="startCard" class="glass-panel max-w-md w-full rounded-3xl shadow-2xl border-4 border-amber-300 p-5 sm:p-6 text-center">
+          <div class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full mb-2">
+            <span>限時打氣對決</span>
+            <span>•</span>
+            <span>10 秒決勝負</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mb-3 tracking-tight">氣球大爆走</h2>
+
+          <div class="grid grid-cols-2 gap-2 mb-3">
+            <button type="button" data-mode="1p" class="mode-card-btn py-2 px-3 rounded-2xl border-2 border-amber-500 bg-amber-50 text-amber-900 font-black text-sm shadow-sm transition cursor-pointer">
+              🤖 1P 單人對電腦
+            </button>
+            <button type="button" data-mode="2p" class="mode-card-btn py-2 px-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 hover:border-amber-300 font-black text-sm transition cursor-pointer">
+              👥 2P 雙人同機對戰
+            </button>
+          </div>
+
+          <div id="startKeyGuide" class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 mb-3 text-sm font-bold text-slate-800">
+            玩家打氣鍵：<kbd class="px-2.5 py-1 bg-slate-800 text-white rounded-lg font-black text-xs mx-1">Space 空白鍵</kbd>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+            沒有壓力條！超過 <strong class="text-rose-600">85%</strong> 後隨時可能爆裂——<strong class="text-slate-900">爆了直接算輸</strong>；10 秒結束時，紅色測量線會由下往上比大小！
+          </p>
+
+          <button id="startBtn" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-300 hover:to-emerald-500 text-white font-black text-lg shadow-[0_5px_0_0_#047857] active:translate-y-1 active:shadow-[0_1px_0_0_#047857] transition cursor-pointer">
+            開始對決！
+          </button>
+        </div>
+
+        <!-- Result Card -->
+        <div id="resultCard" class="hidden glass-panel max-w-md w-full rounded-3xl shadow-2xl border-4 border-amber-300 p-5 sm:p-6 text-center">
+          <div id="resultBadge" class="inline-block text-xs font-black px-3 py-1 rounded-full mb-2 bg-emerald-100 text-emerald-800">
+            回合結束
+          </div>
+          <h2 id="resultTitle" class="text-2xl sm:text-3xl font-black text-slate-900 mb-1">你贏了！</h2>
+          <p id="resultSub" class="text-sm text-slate-600 mb-4">你的氣球比較大顆！</p>
+
+          <div class="grid grid-cols-2 gap-3 mb-5 text-left">
+            <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3">
+              <div class="text-xs font-extrabold text-sky-700 mb-1 flex items-center justify-between">
+                <span id="resultLeftName">玩家 (你)</span>
+                <span id="playerStatusTag" class="px-1.5 py-0.5 rounded bg-sky-200 text-sky-900 text-[11px]">完好</span>
+              </div>
+              <div id="playerFillStat" class="text-2xl font-black text-slate-900">0%</div>
+              <div id="playerLimitStat" class="text-[11px] font-bold text-slate-500 mt-0.5">隱藏爆破點：--%</div>
+            </div>
+
+            <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-3">
+              <div class="text-xs font-extrabold text-rose-700 mb-1 flex items-center justify-between">
+                <span id="resultRightName">電腦對手</span>
+                <span id="botStatusTag" class="px-1.5 py-0.5 rounded bg-rose-200 text-rose-900 text-[11px]">完好</span>
+              </div>
+              <div id="botFillStat" class="text-2xl font-black text-slate-900">0%</div>
+              <div id="botLimitStat" class="text-[11px] font-bold text-slate-500 mt-0.5">隱藏爆破點：--%</div>
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <button type="button" class="back-hub-btn px-4 py-3.5 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-black text-sm transition cursor-pointer">
+              回大廳
+            </button>
+            <button id="restartBtn" type="button" class="flex-1 py-3.5 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-white font-black text-lg shadow-[0_5px_0_0_#c2410c] active:translate-y-1 active:shadow-[0_1px_0_0_#c2410c] transition cursor-pointer">
+              再來一局 (Enter)
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Control Dock -->
+    <footer class="shrink-0 z-20 bg-white/95 border-t-4 border-amber-300 px-3 py-2.5 shadow-[0_-4px_15px_rgba(0,0,0,0.08)]">
+      <div id="dock1P" class="max-w-3xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div class="text-xs sm:text-sm text-slate-600 font-bold text-center sm:text-left">
+          <span id="hintText">仔細聽橡膠緊繃聲與氣球微震，覺得快爆了就停手！</span>
+        </div>
+        <button id="pumpBtn" type="button" disabled class="pump-btn w-full sm:w-auto min-w-[230px] px-6 py-3 rounded-2xl bg-gradient-to-b from-amber-400 to-amber-500 disabled:from-slate-300 disabled:to-slate-400 disabled:shadow-none disabled:cursor-not-allowed text-white font-black text-base sm:text-lg shadow-[0_6px_0_0_#b45309] flex items-center justify-center gap-2 cursor-pointer">
+          <span>💨</span>
+          <span>狂按打氣！</span>
+          <kbd class="inline-block text-xs bg-black/20 px-2 py-0.5 rounded-md font-bold">Space</kbd>
+        </button>
+      </div>
+
+      <div id="dock2P" class="hidden max-w-4xl mx-auto grid grid-cols-2 gap-3 items-center">
+        <button id="pumpBtnP1" type="button" disabled class="pump-btn w-full px-4 py-3 rounded-2xl bg-gradient-to-b from-sky-400 to-sky-600 disabled:from-slate-300 disabled:to-slate-400 disabled:shadow-none disabled:cursor-not-allowed text-white font-black text-sm sm:text-base shadow-[0_6px_0_0_#0369a1] flex items-center justify-center gap-2 cursor-pointer">
+          <span>💨 玩家 1</span>
+          <kbd class="inline-block text-xs bg-black/25 px-2.5 py-0.5 rounded-md font-bold">A</kbd>
+        </button>
+        <button id="pumpBtnP2" type="button" disabled class="pump-btn w-full px-4 py-3 rounded-2xl bg-gradient-to-b from-rose-400 to-rose-600 disabled:from-slate-300 disabled:to-slate-400 disabled:shadow-none disabled:cursor-not-allowed text-white font-black text-sm sm:text-base shadow-[0_6px_0_0_#be123c] flex items-center justify-center gap-2 cursor-pointer">
+          <span>💨 玩家 2</span>
+          <kbd class="inline-block text-xs bg-black/25 px-2.5 py-0.5 rounded-md font-bold">L</kbd>
+        </button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 2: 通知大作戰 (Go/No-Go 反應抑制)                      -->
+  <!-- ========================================================= -->
+  <section id="viewNotif" class="hidden flex-1 flex flex-col h-full w-full overflow-hidden bg-gradient-to-b from-slate-900 via-sky-950 to-slate-900 text-white">
+    <!-- Top Bar -->
+    <header class="shrink-0 z-20 bg-slate-900/90 border-b border-sky-500/30 px-3 py-2 shadow-md">
+      <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button type="button" class="back-hub-btn bg-white/15 hover:bg-white/25 text-white font-black px-2.5 py-1 rounded-xl text-xs sm:text-sm transition active:scale-95 cursor-pointer">
+            ← 大廳
+          </button>
+          <div class="font-black text-sm sm:text-base flex items-center gap-1.5 text-sky-300">
+            <span>📱</span>
+            <span>通知大作戰</span>
+          </div>
+          <div class="hidden sm:flex items-center bg-white/10 rounded-xl p-0.5 text-xs font-bold" role="group" aria-label="通知大作戰模式">
+            <button type="button" data-notif-mode="beginner" class="notif-mode-btn px-2 py-0.5 rounded-lg transition bg-emerald-500 text-white shadow-sm cursor-pointer">新手</button>
+            <button type="button" data-notif-mode="advanced" class="notif-mode-btn px-2 py-0.5 rounded-lg transition text-slate-300 hover:bg-white/10 cursor-pointer">進階</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2.5 text-xs sm:text-sm font-black">
+          <div class="bg-white/10 px-2 py-1 rounded-xl">分數 <span id="notifScoreEl" class="text-amber-300">0</span></div>
+          <div class="bg-white/10 px-2 py-1 rounded-xl">誤點 <span id="notifFalseEl" class="text-rose-400">0</span></div>
+          <div class="bg-white/10 px-2 py-1 rounded-xl">漏接 <span id="notifMissEl" class="text-orange-300">0</span></div>
+          <div class="bg-sky-500/25 border border-sky-400/50 px-2 py-1 rounded-xl text-sky-200">⏱ <span id="notifTimeEl">35</span>s</div>
+          <button type="button" aria-label="切換音效" class="mute-sync-btn bg-white/15 hover:bg-white/25 text-white w-8 h-8 rounded-xl flex items-center justify-center text-base transition cursor-pointer">🔊</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Phone Stage -->
+    <main class="relative flex-1 flex flex-col items-center justify-center p-3 overflow-hidden">
+      <!-- Phase Badge -->
+      <div id="notifPhaseBanner" class="mb-2 text-xs font-black px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-200">
+        規則：只點「重要訊息」，其他通知一律忍住別點！
+      </div>
+
+      <!-- Smartphone Shell -->
+      <div id="phoneFrame" class="relative w-full max-w-[430px] flex-1 max-h-[680px] rounded-[2.4rem] border-[7px] border-slate-700 bg-gradient-to-b from-indigo-950 via-slate-900 to-slate-950 shadow-[0_20px_50px_rgba(0,0,0,0.65)] flex flex-col overflow-hidden">
+        <!-- Phone Status Bar & Dynamic Island -->
+        <div class="shrink-0 px-5 pt-2.5 pb-2 flex items-center justify-between text-[11px] font-bold text-slate-300">
+          <span id="phoneClock">21:15</span>
+          <div class="w-20 h-4 bg-black rounded-full"></div>
+          <span>5G 🔋</span>
+        </div>
+
+        <!-- Lock Screen Time -->
+        <div class="shrink-0 text-center py-2 border-b border-white/10">
+          <div class="text-2xl font-black tracking-tight text-white/90">專注模式中</div>
+          <div id="notifLevelTag" class="text-[11px] font-bold text-sky-300 mt-0.5">階段 1：暖身期</div>
+        </div>
+
+        <!-- Notification Feed -->
+        <div id="notifFeed" class="relative flex-1 p-3 flex flex-col gap-2.5 overflow-hidden">
+          <!-- Dynamic notification cards inserted here -->
+        </div>
+
+        <!-- Floating Feedback Layer -->
+        <div id="notifFloatLayer" class="pointer-events-none absolute inset-0 flex items-center justify-center z-20"></div>
+
+        <!-- Home Indicator -->
+        <div class="shrink-0 py-2 flex justify-center">
+          <div class="w-28 h-1 bg-white/30 rounded-full"></div>
+        </div>
+      </div>
+
+      <!-- Start / Result Overlay -->
+      <div id="notifOverlay" class="absolute inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+        <!-- Start Card -->
+        <div id="notifStartCard" class="glass-panel text-slate-900 max-w-md w-full rounded-3xl border-4 border-sky-300 shadow-2xl p-5 sm:p-6 text-center">
+          <span class="inline-block bg-sky-100 text-sky-800 text-xs font-black px-3 py-1 rounded-full mb-2">Go / No-Go 反應抑制測驗</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mb-3">📱 通知大作戰</h2>
+          <div class="grid grid-cols-2 gap-2 mb-3">
+            <button type="button" data-notif-mode="beginner" class="notif-mode-card-btn py-2 px-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-black text-sm shadow-sm transition cursor-pointer">
+              🌱 新手模式
+              <div class="text-[11px] font-bold text-emerald-700 mt-0.5">節奏較慢・好上手</div>
+            </button>
+            <button type="button" data-notif-mode="advanced" class="notif-mode-card-btn py-2 px-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 hover:border-sky-300 font-black text-sm transition cursor-pointer">
+              🔥 進階模式
+              <div class="text-[11px] font-bold text-slate-500 mt-0.5">5 秒加速・高仿誘餌</div>
+            </button>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-3">
+            手機畫面會不斷跳出各種通知：訊息、按讚、短片推薦、遊戲邀請。<br />
+            <strong class="text-sky-700">只有出現「重要訊息」時才能點！</strong>其他通知點下去就會扣分，誤點越多代表越容易被通知牽著走。
+          </p>
+          <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 mb-4 text-left text-xs space-y-1.5">
+            <div class="flex items-center gap-2 font-black text-emerald-700">
+              <span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px]">重要訊息</span>
+              <span>✅ 看到這個標籤 → 立刻點擊得分！</span>
+            </div>
+            <div class="flex items-center gap-2 font-bold text-rose-700">
+              <span class="px-1.5 py-0.5 rounded bg-rose-500 text-white text-[10px]">讚 / 推薦 / 邀請</span>
+              <span>🚫 其他所有通知 → 忍住不要點！</span>
+            </div>
+          </div>
+          <button id="notifStartBtn" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-b from-sky-400 to-blue-600 hover:from-sky-300 hover:to-blue-500 text-white font-black text-lg shadow-[0_5px_0_0_#1d4ed8] active:translate-y-1 active:shadow-[0_1px_0_0_#1d4ed8] transition cursor-pointer">
+            開始 35 秒挑戰！
+          </button>
+        </div>
+
+        <!-- Result Card -->
+        <div id="notifResultCard" class="hidden glass-panel text-slate-900 max-w-md w-full rounded-3xl border-4 border-sky-300 shadow-2xl p-5 sm:p-6 text-center">
+          <div id="notifGradeBadge" class="inline-block text-xs font-black px-3 py-1 rounded-full mb-2 bg-sky-100 text-sky-800">測驗完成</div>
+          <h2 id="notifResultTitle" class="text-2xl font-black text-slate-900 mb-1">抗干擾分析</h2>
+          <p id="notifResultInsight" class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4"></p>
+
+          <div class="grid grid-cols-2 gap-2.5 mb-4 text-left">
+            <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3">
+              <div class="text-[11px] font-extrabold text-emerald-700">正確點擊</div>
+              <div id="notifResHitCount" class="text-2xl font-black text-emerald-600 mt-0.5">0 次</div>
+              <div id="notifResHitDetail" class="text-[11px] font-bold text-slate-500">共出現 0 則重要訊息</div>
+            </div>
+            <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-3">
+              <div class="text-[11px] font-extrabold text-rose-700">誤點率（越低越好）</div>
+              <div id="notifResFalseRate" class="text-2xl font-black text-rose-600 mt-0.5">0%</div>
+              <div id="notifResFalseDetail" class="text-[11px] font-bold text-slate-500">誤點 0 / 0 則干擾</div>
+            </div>
+            <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl p-3">
+              <div class="text-[11px] font-extrabold text-orange-700">漏接數</div>
+              <div id="notifResMissCount" class="text-2xl font-black text-orange-600 mt-0.5">0 則</div>
+              <div class="text-[11px] font-bold text-slate-500">未點到的重要訊息</div>
+            </div>
+            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3">
+              <div class="text-[11px] font-extrabold text-amber-800">總分 / 平均反應</div>
+              <div id="notifResScore" class="text-2xl font-black text-slate-900 mt-0.5">0</div>
+              <div id="notifResRt" class="text-[11px] font-bold text-slate-500">平均反應：-- ms</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 mb-3">
+            <button type="button" data-notif-mode="beginner" class="notif-mode-card-btn py-1.5 px-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-black text-xs transition cursor-pointer">🌱 新手模式</button>
+            <button type="button" data-notif-mode="advanced" class="notif-mode-card-btn py-1.5 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-sky-300 font-black text-xs transition cursor-pointer">🔥 進階模式</button>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" class="back-hub-btn px-4 py-3 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-black text-sm transition cursor-pointer">
+              回大廳
+            </button>
+            <button id="notifRestartBtn" type="button" class="flex-1 py-3 rounded-2xl bg-gradient-to-b from-sky-400 to-blue-600 hover:from-sky-300 hover:to-blue-500 text-white font-black text-base shadow-[0_5px_0_0_#1d4ed8] active:translate-y-1 transition cursor-pointer">
+              再挑戰一次
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 3: 顏色大亂鬥 (Stroop 干擾控制)                        -->
+  <!-- ========================================================= -->
+  <section id="viewStroop" class="hidden flex-1 flex flex-col h-full w-full overflow-hidden bg-gradient-to-b from-slate-900 via-rose-950 to-slate-900 text-white">
+    <!-- Top Bar -->
+    <header class="shrink-0 z-20 bg-slate-900/90 border-b border-rose-500/30 px-3 py-2 shadow-md">
+      <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button type="button" class="back-hub-btn bg-white/15 hover:bg-white/25 text-white font-black px-2.5 py-1 rounded-xl text-xs sm:text-sm transition active:scale-95 cursor-pointer">
+            ← 大廳
+          </button>
+          <div class="font-black text-sm sm:text-base flex items-center gap-1.5 text-rose-300">
+            <span>🎨</span>
+            <span>顏色大亂鬥</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm font-black">
+          <div class="bg-white/10 px-2.5 py-1 rounded-xl">題數 <span id="stroopProgEl" class="text-amber-300">0/25</span></div>
+          <div class="bg-white/10 px-2.5 py-1 rounded-xl">連擊 <span id="stroopStreakEl" class="text-emerald-300">0</span></div>
+          <div class="bg-white/10 px-2.5 py-1 rounded-xl">錯誤 <span id="stroopErrEl" class="text-rose-400">0</span></div>
+          <button type="button" aria-label="切換音效" class="mute-sync-btn bg-white/15 hover:bg-white/25 text-white w-8 h-8 rounded-xl flex items-center justify-center text-base transition cursor-pointer">🔊</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Stroop Stage -->
+    <main class="relative flex-1 flex flex-col items-center justify-center p-4 overflow-hidden">
+      <div class="w-full max-w-2xl flex flex-col items-center">
+        <!-- Speed & Instruction Pill -->
+        <div class="mb-3 flex items-center gap-2 text-xs font-black">
+          <span class="bg-rose-500/25 border border-rose-400/40 text-rose-200 px-3 py-1 rounded-full">請選「字體顏色」，不要看字的意思！</span>
+          <span id="stroopSpeedTag" class="bg-amber-500/25 border border-amber-400/40 text-amber-200 px-2.5 py-1 rounded-full">Lv.1</span>
+        </div>
+
+        <!-- Per-Question Timer Bar -->
+        <div class="w-full h-3 bg-white/15 rounded-full overflow-hidden mb-4 border border-white/10">
+          <div id="stroopTimeBar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-none" style="width: 100%;"></div>
+        </div>
+
+        <!-- Big Word Card -->
+        <div id="stroopCard" class="relative w-full bg-white rounded-3xl shadow-2xl border-4 border-slate-200 py-10 sm:py-14 flex flex-col items-center justify-center mb-5">
+          <div id="stroopWord" class="text-8xl sm:text-9xl font-black tracking-widest select-none" style="color: #2563eb;">紅</div>
+          <div id="stroopFeedback" class="absolute bottom-3 text-xs sm:text-sm font-black h-5"></div>
+        </div>
+
+        <!-- 4 Color Choice Buttons -->
+        <div class="w-full grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <button type="button" data-color="red" class="stroop-choice-btn py-3.5 rounded-2xl bg-red-500 hover:bg-red-400 text-white font-black text-lg shadow-[0_5px_0_0_#991b1b] active:translate-y-1 transition flex flex-col items-center justify-center cursor-pointer">
+            <span>紅色</span>
+            <kbd class="text-[11px] bg-black/25 px-2 py-0.5 rounded mt-1">1</kbd>
+          </button>
+          <button type="button" data-color="blue" class="stroop-choice-btn py-3.5 rounded-2xl bg-blue-500 hover:bg-blue-400 text-white font-black text-lg shadow-[0_5px_0_0_#1e40af] active:translate-y-1 transition flex flex-col items-center justify-center cursor-pointer">
+            <span>藍色</span>
+            <kbd class="text-[11px] bg-black/25 px-2 py-0.5 rounded mt-1">2</kbd>
+          </button>
+          <button type="button" data-color="green" class="stroop-choice-btn py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-white font-black text-lg shadow-[0_5px_0_0_#065f46] active:translate-y-1 transition flex flex-col items-center justify-center cursor-pointer">
+            <span>綠色</span>
+            <kbd class="text-[11px] bg-black/25 px-2 py-0.5 rounded mt-1">3</kbd>
+          </button>
+          <button type="button" data-color="yellow" class="stroop-choice-btn py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-lg shadow-[0_5px_0_0_#b45309] active:translate-y-1 transition flex flex-col items-center justify-center cursor-pointer">
+            <span>黃色</span>
+            <kbd class="text-[11px] bg-black/15 px-2 py-0.5 rounded mt-1">4</kbd>
+          </button>
+        </div>
+      </div>
+
+      <!-- Start / Result Overlay -->
+      <div id="stroopOverlay" class="absolute inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+        <!-- Start Card -->
+        <div id="stroopStartCard" class="glass-panel text-slate-900 max-w-md w-full rounded-3xl border-4 border-rose-300 shadow-2xl p-5 sm:p-6 text-center">
+          <span class="inline-block bg-rose-100 text-rose-800 text-xs font-black px-3 py-1 rounded-full mb-2">Stroop 干擾控制測驗</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mb-2">🎨 顏色大亂鬥</h2>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+            螢幕出現大字 <strong class="text-blue-600 text-base">紅</strong>，但字體是<strong class="text-blue-600">藍色</strong>的——請選「藍色」而不是字的意思！<br />
+            共 25 題限時作答，速度會越來越快（支援點擊或按鍵盤 <kbd class="px-1.5 py-0.5 bg-slate-800 text-white rounded text-xs">1</kbd><kbd class="px-1.5 py-0.5 bg-slate-800 text-white rounded text-xs mx-0.5">2</kbd><kbd class="px-1.5 py-0.5 bg-slate-800 text-white rounded text-xs">3</kbd><kbd class="px-1.5 py-0.5 bg-slate-800 text-white rounded text-xs ml-0.5">4</kbd>）。
+          </p>
+          <button id="stroopStartBtn" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-b from-rose-400 to-pink-600 hover:from-rose-300 hover:to-pink-500 text-white font-black text-lg shadow-[0_5px_0_0_#be123c] active:translate-y-1 active:shadow-[0_1px_0_0_#be123c] transition cursor-pointer">
+            開始 25 題挑戰！
+          </button>
+        </div>
+
+        <!-- Result Card -->
+        <div id="stroopResultCard" class="hidden glass-panel text-slate-900 max-w-md w-full rounded-3xl border-4 border-rose-300 shadow-2xl p-5 sm:p-6 text-center">
+          <div id="stroopGradeBadge" class="inline-block text-xs font-black px-3 py-1 rounded-full mb-2 bg-rose-100 text-rose-800">測驗完成</div>
+          <h2 id="stroopResultTitle" class="text-2xl font-black text-slate-900 mb-1">干擾控制報告</h2>
+          <p id="stroopResultInsight" class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4"></p>
+
+          <div class="grid grid-cols-2 gap-2.5 mb-4 text-left">
+            <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3">
+              <div class="text-[11px] font-extrabold text-sky-700">平均反應時間</div>
+              <div id="stroopResRt" class="text-2xl font-black text-sky-700 mt-0.5">0 ms</div>
+              <div id="stroopResFastest" class="text-[11px] font-bold text-slate-500">最快：-- ms</div>
+            </div>
+            <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-3">
+              <div class="text-[11px] font-extrabold text-rose-700">錯誤率（越低越好）</div>
+              <div id="stroopResErrRate" class="text-2xl font-black text-rose-600 mt-0.5">0%</div>
+              <div id="stroopResErrDetail" class="text-[11px] font-bold text-slate-500">錯 0 / 25 題</div>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-2.5">
+              <div class="text-[11px] font-extrabold text-emerald-800">答對題數</div>
+              <div id="stroopResCorrect" class="text-lg font-black text-slate-900">0 / 25</div>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-2.5">
+              <div class="text-[11px] font-extrabold text-amber-800">最高連擊</div>
+              <div id="stroopResMaxStreak" class="text-lg font-black text-slate-900">0</div>
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <button type="button" class="back-hub-btn px-4 py-3 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-black text-sm transition cursor-pointer">
+              回大廳
+            </button>
+            <button id="stroopRestartBtn" type="button" class="flex-1 py-3 rounded-2xl bg-gradient-to-b from-rose-400 to-pink-600 hover:from-rose-300 hover:to-pink-500 text-white font-black text-base shadow-[0_5px_0_0_#be123c] active:translate-y-1 transition cursor-pointer">
+              再玩一次
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <script>
+    (() => {
+      // ============================================================
+      // SHARED AUDIO ENGINE (Web Audio API — Synthesized SFX)
+      // ============================================================
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+          this.noiseBuffer = null;
+          this.measureOsc = null;
+          this.measureGain = null;
+          this.bgmTimer = null;
+          this.bgmStep = 0;
+          this.bgmUrgent = false;
+        }
+
+        ensure() {
+          if (this.muted) return null;
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            this.ctx = new AudioCtx();
+            this._createNoiseBuffer();
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
+
+        _createNoiseBuffer() {
+          const sr = this.ctx.sampleRate;
+          const len = Math.floor(sr * 0.6);
+          const buf = this.ctx.createBuffer(1, len, sr);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+          this.noiseBuffer = buf;
+        }
+
+        _makePanner(ctx, pan) {
+          if (typeof ctx.createStereoPanner === 'function') {
+            const p = ctx.createStereoPanner();
+            p.pan.value = pan;
+            p.connect(ctx.destination);
+            return p;
+          }
+          return ctx.destination;
+        }
+
+        // --- Simple UI / Mini-game SFX ---
+        playPopNotif(isImportant) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          if (isImportant) {
+            osc.frequency.setValueAtTime(784, now);
+            osc.frequency.setValueAtTime(1046.5, now + 0.06);
+          } else {
+            osc.frequency.setValueAtTime(660 + Math.random() * 140, now);
+            osc.frequency.exponentialRampToValueAtTime(520, now + 0.08);
+          }
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.12, now + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.connect(g).connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        }
+
+        playCorrect(combo = 0) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const base = 587.33 * Math.pow(1.03, Math.min(12, combo));
+          [base, base * 1.25].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.05);
+            g.gain.setValueAtTime(0.16, now + i * 0.05);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.16);
+            osc.connect(g).connect(ctx.destination);
+            osc.start(now + i * 0.05);
+            osc.stop(now + i * 0.05 + 0.18);
+          });
+        }
+
+        playWrong() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sawtooth';
+          const flt = ctx.createBiquadFilter();
+          flt.type = 'lowpass';
+          flt.frequency.value = 900;
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.linearRampToValueAtTime(140, now + 0.22);
+          g.gain.setValueAtTime(0.16, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.connect(flt).connect(g).connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        }
+
+        // --- Balloon Blast Bash SFX ---
+        playCountdown(isGo) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          if (!isGo) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.exponentialRampToValueAtTime(587.33, now + 0.12);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.2);
+          } else {
+            const notes = [523.25, 659.25, 783.99, 1046.5];
+            notes.forEach((freq, idx) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(freq, now + idx * 0.035);
+              gain.gain.setValueAtTime(0.15, now + idx * 0.035);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.035 + 0.35);
+              osc.connect(gain).connect(ctx.destination);
+              osc.start(now + idx * 0.035);
+              osc.stop(now + idx * 0.035 + 0.38);
+            });
+          }
+        }
+
+        playPump(fillPercent, isPlayer, is2P) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const out = this._makePanner(ctx, isPlayer ? -0.35 : 0.35);
+          const volScale = (isPlayer || is2P) ? 1.0 : 0.55;
+          const ratio = Math.max(0, Math.min(1, fillPercent / 100));
+
+          if (this.noiseBuffer) {
+            const src = ctx.createBufferSource();
+            src.buffer = this.noiseBuffer;
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(900 + ratio * 1100, now);
+            filter.Q.value = 1.8;
+            const g = ctx.createGain();
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.linearRampToValueAtTime(0.25 * volScale, now + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+            src.connect(filter).connect(g).connect(out);
+            src.start(now);
+            src.stop(now + 0.11);
+          }
+
+          const osc = ctx.createOscillator();
+          const g2 = ctx.createGain();
+          osc.type = 'sine';
+          const baseFreq = 165 + Math.pow(ratio, 1.35) * 340;
+          osc.frequency.setValueAtTime(baseFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.28, now + 0.08);
+          g2.gain.setValueAtTime(0.28 * volScale, now);
+          g2.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.connect(g2).connect(out);
+          osc.start(now);
+          osc.stop(now + 0.1);
+
+          if (fillPercent >= 74) {
+            const tension = Math.min(1, (fillPercent - 74) / 26);
+            const creak = ctx.createOscillator();
+            const creakFilter = ctx.createBiquadFilter();
+            const cg = ctx.createGain();
+            creak.type = 'sawtooth';
+            const cFreq = 310 + tension * 390 + (Math.random() - 0.5) * 35;
+            creak.frequency.setValueAtTime(cFreq, now + 0.01);
+            creak.frequency.linearRampToValueAtTime(cFreq * (1.08 + tension * 0.14), now + 0.075);
+            creak.frequency.linearRampToValueAtTime(cFreq * 0.96, now + 0.12);
+            creakFilter.type = 'bandpass';
+            creakFilter.frequency.setValueAtTime(950 + tension * 1200, now);
+            creakFilter.Q.value = 5.5;
+            const creakVol = (0.07 + tension * 0.20) * volScale;
+            cg.gain.setValueAtTime(0.001, now + 0.01);
+            cg.gain.linearRampToValueAtTime(creakVol, now + 0.03);
+            cg.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+            creak.connect(creakFilter).connect(cg).connect(out);
+            creak.start(now + 0.01);
+            creak.stop(now + 0.14);
+          }
+
+          if (fillPercent >= 84 && (isPlayer || is2P)) {
+            const deepTension = Math.min(1, (fillPercent - 84) / 16);
+            const sub = ctx.createOscillator();
+            const sg = ctx.createGain();
+            sub.type = 'triangle';
+            sub.frequency.setValueAtTime(95 + deepTension * 40, now);
+            sub.frequency.exponentialRampToValueAtTime(52, now + 0.11);
+            sg.gain.setValueAtTime(0.15 + deepTension * 0.18, now);
+            sg.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+            sub.connect(sg).connect(out);
+            sub.start(now);
+            sub.stop(now + 0.13);
+          }
+        }
+
+        playIdleCreak(fillPercent) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const tension = Math.max(0, Math.min(1, (fillPercent - 80) / 20));
+          const osc = ctx.createOscillator();
+          const flt = ctx.createBiquadFilter();
+          const g = ctx.createGain();
+          osc.type = 'sawtooth';
+          const f = 380 + tension * 300 + Math.random() * 60;
+          osc.frequency.setValueAtTime(f, now);
+          osc.frequency.exponentialRampToValueAtTime(f * 1.18, now + 0.08);
+          flt.type = 'bandpass';
+          flt.frequency.value = 1100 + tension * 900;
+          flt.Q.value = 7;
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.065 + tension * 0.13, now + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+          osc.connect(flt).connect(g).connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        }
+
+        playPop(isPlayer) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const out = this._makePanner(ctx, isPlayer ? -0.25 : 0.25);
+          if (this.noiseBuffer) {
+            const src = ctx.createBufferSource();
+            src.buffer = this.noiseBuffer;
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(4200, now);
+            filter.frequency.exponentialRampToValueAtTime(220, now + 0.24);
+            const g = ctx.createGain();
+            g.gain.setValueAtTime(0.88, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            src.connect(filter).connect(g).connect(out);
+            src.start(now);
+            src.stop(now + 0.3);
+          }
+          const osc = ctx.createOscillator();
+          const g2 = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.exponentialRampToValueAtTime(32, now + 0.2);
+          g2.gain.setValueAtTime(0.75, now);
+          g2.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.connect(g2).connect(out);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        }
+
+        playWhistle() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [2650, 2810].forEach((freq) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.linearRampToValueAtTime(0.09, now + 0.03);
+            g.gain.setValueAtTime(0.09, now + 0.32);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+            osc.connect(g).connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.46);
+          });
+        }
+
+        startMeasureTone() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          this.stopMeasureTone();
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(240, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.08, now + 0.08);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(now);
+          this.measureOsc = osc;
+          this.measureGain = gain;
+        }
+
+        updateMeasureTone(progress) {
+          if (!this.measureOsc || !this.ctx || this.muted) return;
+          const freq = 240 + progress * 640;
+          this.measureOsc.frequency.setTargetAtTime(freq, this.ctx.currentTime, 0.03);
+        }
+
+        stopMeasureTone() {
+          if (this.measureOsc && this.measureGain && this.ctx) {
+            try {
+              const now = this.ctx.currentTime;
+              this.measureGain.gain.cancelScheduledValues(now);
+              this.measureGain.gain.setTargetAtTime(0.0001, now, 0.03);
+              this.measureOsc.stop(now + 0.08);
+            } catch (_) {}
+          }
+          this.measureOsc = null;
+          this.measureGain = null;
+        }
+
+        playMarkChime(isFirst) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const notes = isFirst ? [659.25, 880, 1046.5] : [440, 554.37];
+          notes.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.06);
+            g.gain.setValueAtTime(0.14, now + i * 0.06);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.35);
+            osc.connect(g).connect(ctx.destination);
+            osc.start(now + i * 0.06);
+            osc.stop(now + i * 0.06 + 0.38);
+          });
+        }
+
+        startBgm() {
+          if (this.muted) return;
+          const ctx = this.ensure();
+          if (!ctx) return;
+          this.stopBgm();
+          this.bgmStep = 0;
+          this.bgmUrgent = false;
+
+          const lead = [
+            523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33,
+            523.25, 587.33, 659.25, 783.99, 1046.5, 880.00, 783.99, 659.25
+          ];
+          const bass = [
+            130.81, 0, 196.00, 0, 174.61, 0, 196.00, 0,
+            130.81, 0, 164.81, 0, 146.83, 0, 196.00, 0
+          ];
+
+          const tick = () => {
+            if (this.muted || !this.ctx || !this.bgmTimer) return;
+            const now = this.ctx.currentTime;
+            const idx = this.bgmStep % lead.length;
+            const stepDur = this.bgmUrgent ? 0.135 : 0.175;
+
+            const lFreq = lead[idx];
+            if (lFreq > 0) {
+              const osc = this.ctx.createOscillator();
+              const g = this.ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(lFreq, now);
+              g.gain.setValueAtTime(0.001, now);
+              g.gain.linearRampToValueAtTime(0.048, now + 0.012);
+              g.gain.exponentialRampToValueAtTime(0.001, now + stepDur * 0.85);
+              osc.connect(g).connect(this.ctx.destination);
+              osc.start(now);
+              osc.stop(now + stepDur * 0.9);
+            }
+
+            const bFreq = bass[idx];
+            if (bFreq > 0) {
+              const bOsc = this.ctx.createOscillator();
+              const bg = this.ctx.createGain();
+              bOsc.type = 'sine';
+              bOsc.frequency.setValueAtTime(bFreq, now);
+              bg.gain.setValueAtTime(0.001, now);
+              bg.gain.linearRampToValueAtTime(0.065, now + 0.015);
+              bg.gain.exponentialRampToValueAtTime(0.001, now + stepDur * 1.4);
+              bOsc.connect(bg).connect(this.ctx.destination);
+              bOsc.start(now);
+              bOsc.stop(now + stepDur * 1.45);
+            }
+
+            if (idx % 2 === 1 && this.noiseBuffer) {
+              const nSrc = this.ctx.createBufferSource();
+              nSrc.buffer = this.noiseBuffer;
+              const hp = this.ctx.createBiquadFilter();
+              hp.type = 'highpass';
+              hp.frequency.value = 6500;
+              const ng = this.ctx.createGain();
+              ng.gain.setValueAtTime(0.025, now);
+              ng.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+              nSrc.connect(hp).connect(ng).connect(this.ctx.destination);
+              nSrc.start(now);
+              nSrc.stop(now + 0.045);
+            }
+
+            this.bgmStep++;
+            this.bgmTimer = setTimeout(tick, Math.round(stepDur * 1000));
+          };
+
+          this.bgmTimer = setTimeout(tick, 10);
+        }
+
+        setBgmUrgent(urgent) {
+          this.bgmUrgent = Boolean(urgent);
+        }
+
+        stopBgm() {
+          if (this.bgmTimer) {
+            clearTimeout(this.bgmTimer);
+            this.bgmTimer = null;
+          }
+        }
+
+        playResult(outcome) {
+          this.stopBgm();
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          if (outcome === 'win') {
+            const notes = [
+              { f: 523.25, t: 0.00, d: 0.14 },
+              { f: 659.25, t: 0.10, d: 0.14 },
+              { f: 783.99, t: 0.20, d: 0.14 },
+              { f: 1046.5, t: 0.32, d: 0.22 },
+              { f: 880.00, t: 0.48, d: 0.12 },
+              { f: 1046.5, t: 0.60, d: 0.55 }
+            ];
+            notes.forEach((n) => {
+              const osc = ctx.createOscillator();
+              const osc2 = ctx.createOscillator();
+              const g = ctx.createGain();
+              osc.type = 'triangle';
+              osc2.type = 'square';
+              osc.frequency.setValueAtTime(n.f, now + n.t);
+              osc2.frequency.setValueAtTime(n.f * 0.5, now + n.t);
+              const flt = ctx.createBiquadFilter();
+              flt.type = 'lowpass';
+              flt.frequency.value = 2400;
+              g.gain.setValueAtTime(0.001, now + n.t);
+              g.gain.linearRampToValueAtTime(0.18, now + n.t + 0.02);
+              g.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+              osc.connect(flt);
+              osc2.connect(flt);
+              flt.connect(g).connect(ctx.destination);
+              osc.start(now + n.t);
+              osc2.start(now + n.t);
+              osc.stop(now + n.t + n.d + 0.02);
+              osc2.stop(now + n.t + n.d + 0.02);
+            });
+            [523.25, 659.25, 783.99].forEach((cf) => {
+              const osc = ctx.createOscillator();
+              const g = ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(cf, now + 0.60);
+              g.gain.setValueAtTime(0.09, now + 0.60);
+              g.gain.exponentialRampToValueAtTime(0.001, now + 1.25);
+              osc.connect(g).connect(ctx.destination);
+              osc.start(now + 0.60);
+              osc.stop(now + 1.28);
+            });
+          } else if (outcome === 'lose') {
+            const notes = [
+              { f: 392.00, t: 0.00, d: 0.24, bend: 382 },
+              { f: 369.99, t: 0.26, d: 0.24, bend: 360 },
+              { f: 349.23, t: 0.52, d: 0.24, bend: 340 },
+              { f: 329.63, t: 0.78, d: 0.68, bend: 295 }
+            ];
+            notes.forEach((n) => {
+              const osc = ctx.createOscillator();
+              const flt = ctx.createBiquadFilter();
+              const g = ctx.createGain();
+              osc.type = 'sawtooth';
+              osc.frequency.setValueAtTime(n.f, now + n.t);
+              osc.frequency.linearRampToValueAtTime(n.bend, now + n.t + n.d);
+              flt.type = 'lowpass';
+              flt.frequency.setValueAtTime(1250, now + n.t);
+              flt.frequency.exponentialRampToValueAtTime(520, now + n.t + n.d);
+              g.gain.setValueAtTime(0.001, now + n.t);
+              g.gain.linearRampToValueAtTime(0.16, now + n.t + 0.03);
+              g.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+              osc.connect(flt).connect(g).connect(ctx.destination);
+              osc.start(now + n.t);
+              osc.stop(now + n.t + n.d + 0.03);
+            });
+          } else {
+            const melody = [523.25, 587.33, 523.25];
+            melody.forEach((f, i) => {
+              const osc = ctx.createOscillator();
+              const g = ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(f, now + i * 0.12);
+              g.gain.setValueAtTime(0.14, now + i * 0.12);
+              g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.22);
+              osc.connect(g).connect(ctx.destination);
+              osc.start(now + i * 0.12);
+              osc.stop(now + i * 0.12 + 0.24);
+            });
+          }
+        }
+      }
+
+      const sound = new SoundEngine();
+
+      // ============================================================
+      // GLOBAL ROUTER & HUB STATE
+      // ============================================================
+      let activeView = 'hub'; // 'hub' | 'balloon' | 'notif' | 'stroop'
+
+      const views = {
+        hub: document.getElementById('viewHub'),
+        balloon: document.getElementById('viewBalloon'),
+        notif: document.getElementById('viewNotif'),
+        stroop: document.getElementById('viewStroop')
+      };
+
+      const hubStatBalloon = document.getElementById('hubStatBalloon');
+      const hubStatNotif = document.getElementById('hubStatNotif');
+      const hubStatStroop = document.getElementById('hubStatStroop');
+      const hubMuteBtn = document.getElementById('hubMuteBtn');
+      const hubMuteIcon = document.getElementById('hubMuteIcon');
+
+      function syncMuteButtons() {
+        const icon = sound.muted ? '🔇' : '🔊';
+        hubMuteIcon.textContent = icon;
+        document.querySelectorAll('.mute-sync-btn').forEach((btn) => {
+          btn.textContent = icon;
+        });
+      }
+
+      function toggleMute() {
+        sound.muted = !sound.muted;
+        syncMuteButtons();
+        if (sound.muted) {
+          sound.stopMeasureTone();
+          sound.stopBgm();
+        } else if (activeView === 'balloon' && balloonState.phase === 'playing') {
+          sound.startBgm();
+          sound.setBgmUrgent(balloonState.timeLeft <= 3.5);
+        }
+      }
+
+      hubMuteBtn.addEventListener('click', toggleMute);
+      document.querySelectorAll('.mute-sync-btn').forEach((btn) => {
+        btn.addEventListener('click', toggleMute);
+      });
+
+      function switchView(target) {
+        // Stop all active game loops/timers cleanly before switching
+        stopBalloonRuntime();
+        stopNotifRuntime();
+        stopStroopRuntime();
+        sound.stopBgm();
+        sound.stopMeasureTone();
+
+        activeView = target;
+        Object.keys(views).forEach((k) => {
+          views[k].classList.toggle('hidden', k !== target);
+        });
+
+        if (target === 'balloon') {
+          startBalloonRuntime();
+        }
+      }
+
+      document.querySelectorAll('.open-game-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sound.ensure();
+          switchView(btn.getAttribute('data-open-game'));
+        });
+      });
+
+      document.querySelectorAll('.back-hub-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          switchView('hub');
+        });
+      });
+
+      // ============================================================
+      // GAME 1: 氣球大爆走 (Balloon Blast Bash — Preserved 100%)
+      // ============================================================
+      const FRUITS = {
+        watermelon: {
+          name: '西瓜', base: '#22c55e', dark: '#15803d', light: '#86efac',
+          stripe: '#14532d', stretchTint: '#fef08a',
+          particleColors: ['#22c55e', '#15803d', '#ef4444', '#fde047'], pattern: 'stripes'
+        },
+        orange: {
+          name: '橘子', base: '#fb923c', dark: '#ea580c', light: '#fed7aa',
+          stripe: '#c2410c', stretchTint: '#fef9c3',
+          particleColors: ['#fb923c', '#f97316', '#fde047', '#ffffff'], pattern: 'pores'
+        },
+        strawberry: {
+          name: '草莓', base: '#f43f5e', dark: '#be123c', light: '#fda4af',
+          stripe: '#fde047', stretchTint: '#fecdd3',
+          particleColors: ['#f43f5e', '#fb7185', '#fde047', '#22c55e'], pattern: 'seeds'
+        },
+        melon: {
+          name: '哈密瓜', base: '#a3e635', dark: '#65a30d', light: '#ecfccb',
+          stripe: '#d9f99d', stretchTint: '#fef9c3',
+          particleColors: ['#a3e635', '#84cc16', '#fef08a', '#ffffff'], pattern: 'net'
+        }
+      };
+
+      const BOT_CONFIG = {
+        pumpIntervalMin: 0.12,
+        pumpIntervalMax: 0.20,
+        targetMin: 81.0,
+        targetMax: 89.5,
+        chaseCap: 91.5,
+        reactionDelay: 0.14
+      };
+
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const stageWrap = document.getElementById('stageWrap');
+      const overlay = document.getElementById('overlay');
+      const startCard = document.getElementById('startCard');
+      const resultCard = document.getElementById('resultCard');
+      const startBtn = document.getElementById('startBtn');
+      const restartBtn = document.getElementById('restartBtn');
+      const pumpBtn = document.getElementById('pumpBtn');
+      const fruitSelect = document.getElementById('fruitSelect');
+      const scorePlayerEl = document.getElementById('scorePlayer');
+      const scoreBotEl = document.getElementById('scoreBot');
+      const scoreLeftLabel = document.getElementById('scoreLeftLabel');
+      const scoreRightLabel = document.getElementById('scoreRightLabel');
+      const resultLeftName = document.getElementById('resultLeftName');
+      const resultRightName = document.getElementById('resultRightName');
+      const startKeyGuide = document.getElementById('startKeyGuide');
+      const dock1P = document.getElementById('dock1P');
+      const dock2P = document.getElementById('dock2P');
+      const pumpBtnP1 = document.getElementById('pumpBtnP1');
+      const pumpBtnP2 = document.getElementById('pumpBtnP2');
+      const hintText = document.getElementById('hintText');
+      const resultBadge = document.getElementById('resultBadge');
+      const resultTitle = document.getElementById('resultTitle');
+      const resultSub = document.getElementById('resultSub');
+      const playerStatusTag = document.getElementById('playerStatusTag');
+      const botStatusTag = document.getElementById('botStatusTag');
+      const playerFillStat = document.getElementById('playerFillStat');
+      const botFillStat = document.getElementById('botFillStat');
+      const playerLimitStat = document.getElementById('playerLimitStat');
+      const botLimitStat = document.getElementById('botLimitStat');
+
+      const balloonState = {
+        mode: '1p',
+        phase: 'idle',
+        fruitMode: 'watermelon',
+        activeFruitKey: 'watermelon',
+        scorePlayer: 0,
+        scoreBot: 0,
+        timeLeft: 10.0,
+        countdownVal: 3,
+        countdownTimer: 0,
+        goFlashTimer: 0,
+        phaseTimer: 0,
+        shakeTime: 0,
+        shakeMag: 0,
+        measureY: 0,
+        measureProgress: 0,
+        measureCheckedPlayer: false,
+        measureCheckedBot: false,
+        winner: null,
+        winReason: '',
+        playerRankLabel: '',
+        botRankLabel: '',
+        idleCreakTimer: 0,
+        globalTime: 0,
+        width: 800,
+        height: 500,
+        dpr: 1,
+        clouds: [],
+        crowd: [],
+        particles: [],
+        confetti: []
+      };
+
+      function createContestant(isPlayer) {
+        return {
+          isPlayer,
+          fill: 8,
+          displayFill: 8,
+          popLimit: 85 + Math.random() * 15,
+          popped: false,
+          poppedAt: 0,
+          pumpAnim: 0,
+          squash: 0,
+          squashVel: 0,
+          wobblePhase: Math.random() * Math.PI * 2,
+          sweatTimer: 0,
+          sweatDrops: [],
+          botNextPump: 0.35,
+          botTarget: 80,
+          botStopped: false
+        };
+      }
+
+      let player = createContestant(true);
+      let bot = createContestant(false);
+
+      function initScenery() {
+        balloonState.clouds = [
+          { x: 0.12, y: 0.12, s: 1.0, speed: 0.008 },
+          { x: 0.45, y: 0.08, s: 0.78, speed: 0.005 },
+          { x: 0.78, y: 0.15, s: 1.15, speed: 0.007 },
+          { x: 0.94, y: 0.09, s: 0.65, speed: 0.009 }
+        ];
+        balloonState.crowd = [];
+        const colors = ['#ef4444', '#3b82f6', '#eab308', '#22c55e', '#a855f7', '#ec4899', '#f97316'];
+        for (let row = 0; row < 2; row++) {
+          const count = row === 0 ? 18 : 20;
+          for (let i = 0; i < count; i++) {
+            balloonState.crowd.push({
+              xFrac: (i + 0.5) / count + (Math.random() - 0.5) * 0.02,
+              row,
+              color: colors[(i * 3 + row * 2) % colors.length],
+              phase: Math.random() * Math.PI * 2,
+              speed: 4.5 + Math.random() * 2.5
+            });
+          }
+        }
+      }
+
+      function pickFruitKey() {
+        if (balloonState.fruitMode !== 'random') return balloonState.fruitMode;
+        const keys = Object.keys(FRUITS);
+        return keys[Math.floor(Math.random() * keys.length)];
+      }
+
+      function setupBotAI() {
+        const cfg = BOT_CONFIG;
+        const bell = (Math.random() + Math.random()) / 2;
+        bot.botTarget = cfg.targetMin + bell * (cfg.targetMax - cfg.targetMin);
+        bot.botNextPump = cfg.reactionDelay + Math.random() * 0.22;
+        bot.botStopped = false;
+      }
+
+      function setPumpButtonsDisabled(disabled) {
+        pumpBtn.disabled = disabled;
+        pumpBtnP1.disabled = disabled;
+        pumpBtnP2.disabled = disabled;
+      }
+
+      function setMode(newMode) {
+        if (balloonState.mode === newMode) return;
+        balloonState.mode = newMode;
+        balloonState.scorePlayer = 0;
+        balloonState.scoreBot = 0;
+        scorePlayerEl.textContent = '0';
+        scoreBotEl.textContent = '0';
+
+        const is2P = balloonState.mode === '2p';
+        scoreLeftLabel.textContent = is2P ? '玩家 1' : '玩家';
+        scoreRightLabel.textContent = is2P ? '玩家 2' : '電腦';
+        resultLeftName.textContent = is2P ? '玩家 1 (左)' : '玩家 (你)';
+        resultRightName.textContent = is2P ? '玩家 2 (右)' : '電腦對手';
+
+        dock1P.classList.toggle('hidden', is2P);
+        dock2P.classList.toggle('hidden', !is2P);
+
+        document.querySelectorAll('.mode-btn').forEach((b) => {
+          const active = b.getAttribute('data-mode') === balloonState.mode;
+          b.className = active
+            ? 'mode-btn px-2.5 py-1 rounded-lg transition bg-amber-500 text-white shadow-sm cursor-pointer'
+            : 'mode-btn px-2.5 py-1 rounded-lg transition text-slate-600 hover:bg-amber-100 cursor-pointer';
+        });
+
+        document.querySelectorAll('.mode-card-btn').forEach((b) => {
+          const active = b.getAttribute('data-mode') === balloonState.mode;
+          b.className = active
+            ? 'mode-card-btn py-2 px-3 rounded-2xl border-2 border-amber-500 bg-amber-50 text-amber-900 font-black text-sm shadow-sm transition cursor-pointer'
+            : 'mode-card-btn py-2 px-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 hover:border-amber-300 font-black text-sm transition cursor-pointer';
+        });
+
+        if (is2P) {
+          startKeyGuide.innerHTML =
+            '<div class="grid grid-cols-2 gap-2 text-xs sm:text-sm">' +
+            '<div class="bg-white/90 rounded-xl p-2 border border-sky-200"><div class="text-sky-700 font-black mb-1">玩家 1 (左)</div><kbd class="px-2.5 py-0.5 bg-sky-600 text-white rounded-md font-black text-xs">A 鍵</kbd></div>' +
+            '<div class="bg-white/90 rounded-xl p-2 border border-rose-200"><div class="text-rose-700 font-black mb-1">玩家 2 (右)</div><kbd class="px-2.5 py-0.5 bg-rose-600 text-white rounded-md font-black text-xs">L 鍵</kbd></div>' +
+            '</div>';
+        } else {
+          startKeyGuide.innerHTML =
+            '玩家打氣鍵：<kbd class="px-2.5 py-1 bg-slate-800 text-white rounded-lg font-black text-xs mx-1">Space 空白鍵</kbd>';
+        }
+
+        if (balloonState.phase !== 'idle') {
+          resetBalloonToIdle();
+        }
+      }
+
+      function resetBalloonToIdle() {
+        sound.stopBgm();
+        sound.stopMeasureTone();
+        balloonState.phase = 'idle';
+        balloonState.timeLeft = 10.0;
+        balloonState.playerRankLabel = '';
+        balloonState.botRankLabel = '';
+        player = createContestant(true);
+        bot = createContestant(false);
+        setPumpButtonsDisabled(true);
+        resultCard.classList.add('hidden');
+        startCard.classList.remove('hidden');
+        overlay.classList.remove('opacity-0', 'pointer-events-none');
+      }
+
+      function startBalloonRound() {
+        sound.ensure();
+        sound.stopMeasureTone();
+        sound.stopBgm();
+
+        balloonState.activeFruitKey = pickFruitKey();
+        player = createContestant(true);
+        bot = createContestant(false);
+        setupBotAI();
+
+        balloonState.phase = 'countdown';
+        balloonState.timeLeft = 10.0;
+        balloonState.countdownVal = 3;
+        balloonState.countdownTimer = 0.85;
+        balloonState.goFlashTimer = 0;
+        balloonState.phaseTimer = 0;
+        balloonState.shakeTime = 0;
+        balloonState.particles = [];
+        balloonState.confetti = [];
+        balloonState.winner = null;
+        balloonState.winReason = '';
+        balloonState.playerRankLabel = '';
+        balloonState.botRankLabel = '';
+        balloonState.measureCheckedPlayer = false;
+        balloonState.measureCheckedBot = false;
+        balloonState.idleCreakTimer = 0.5;
+
+        overlay.classList.add('opacity-0', 'pointer-events-none');
+        startCard.classList.add('hidden');
+        resultCard.classList.add('hidden');
+        setPumpButtonsDisabled(true);
+        hintText.textContent = '準備好了嗎？倒數結束馬上狂按打氣！';
+        sound.playCountdown(false);
+      }
+
+      function getBalloonMetrics(contestant) {
+        const w = balloonState.width;
+        const h = balloonState.height;
+        const stageY = h * 0.82;
+        const centerX = contestant.isPlayer ? w * 0.29 : w * 0.71;
+        const maxR = Math.min(w * 0.19, h * 0.265);
+        const minR = Math.max(16, maxR * 0.18);
+        const norm = Math.max(0, Math.min(1, contestant.displayFill / 100));
+        const radius = minR + (maxR - minR) * Math.pow(norm, 0.92);
+        const nozzleY = stageY - Math.min(34, h * 0.065);
+        const centerY = nozzleY - radius * 0.95;
+        const topY = centerY - radius;
+        return { centerX, centerY, radius, nozzleY, topY, stageY };
+      }
+
+      function triggerPop(contestant) {
+        if (contestant.popped) return;
+        contestant.popped = true;
+        contestant.poppedAt = contestant.fill;
+        sound.stopBgm();
+        sound.playPop(contestant.isPlayer);
+
+        balloonState.shakeTime = 0.42;
+        balloonState.shakeMag = 12;
+
+        const m = getBalloonMetrics(contestant);
+        const fruit = FRUITS[balloonState.activeFruitKey];
+        for (let i = 0; i < 42; i++) {
+          const ang = (Math.PI * 2 * i) / 42 + (Math.random() - 0.5) * 0.2;
+          const spd = 140 + Math.random() * 380;
+          balloonState.particles.push({
+            x: m.centerX + (Math.random() - 0.5) * m.radius * 0.5,
+            y: m.centerY + (Math.random() - 0.5) * m.radius * 0.5,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 90,
+            size: 5 + Math.random() * 9,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 14,
+            color: fruit.particleColors[i % fruit.particleColors.length],
+            life: 0.7 + Math.random() * 0.5,
+            maxLife: 1.2
+          });
+        }
+        balloonState.particles.push({
+          ring: true, x: m.centerX, y: m.centerY,
+          r: m.radius * 0.4, maxR: m.radius * 1.9,
+          life: 0.35, maxLife: 0.35, color: '#ffffff'
+        });
+
+        if (balloonState.phase === 'playing') {
+          balloonState.phase = 'pop_wait';
+          balloonState.phaseTimer = 1.25;
+          setPumpButtonsDisabled(true);
+          if (contestant.isPlayer) {
+            balloonState.playerRankLabel = '爆裂出局！';
+            balloonState.winner = 'bot';
+            balloonState.winReason = balloonState.mode === '2p' ? '玩家 1 的氣球撐爆了！' : '你的氣球撐爆了！';
+            hintText.textContent = balloonState.mode === '2p' ? '砰！！玩家 1 爆掉了，玩家 2 獲勝！' : '砰！！你的氣球爆掉了！';
+          } else {
+            balloonState.botRankLabel = '爆裂出局！';
+            balloonState.winner = 'player';
+            balloonState.winReason = balloonState.mode === '2p' ? '玩家 2 的氣球撐爆了！' : '電腦太貪心把氣球打爆了！';
+            hintText.textContent = balloonState.mode === '2p' ? '砰！！玩家 2 爆掉了，玩家 1 獲勝！' : '砰！！電腦的氣球爆掉了，你獲勝！';
+          }
+        }
+      }
+
+      function pumpContestant(contestant) {
+        if (balloonState.phase !== 'playing' || contestant.popped) return;
+        const gain = 2.55 + Math.random() * 0.7;
+        contestant.fill = Math.min(100, contestant.fill + gain);
+        contestant.pumpAnim = 1.0;
+        contestant.squashVel += 7.5;
+
+        if (contestant.fill >= 100 || (contestant.fill >= 85 && contestant.fill >= contestant.popLimit)) {
+          triggerPop(contestant);
+          return;
+        }
+        sound.playPump(contestant.fill, contestant.isPlayer, balloonState.mode === '2p');
+      }
+
+      function spawnConfetti() {
+        const colors = ['#f43f5e', '#3b82f6', '#f59e0b', '#10b981', '#a855f7', '#ec4899'];
+        for (let i = 0; i < 75; i++) {
+          balloonState.confetti.push({
+            x: Math.random() * balloonState.width,
+            y: -20 - Math.random() * balloonState.height * 0.3,
+            vx: (Math.random() - 0.5) * 90,
+            vy: 90 + Math.random() * 140,
+            w: 6 + Math.random() * 6,
+            h: 4 + Math.random() * 4,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 8,
+            color: colors[i % colors.length]
+          });
+        }
+      }
+
+      function beginMeasuring() {
+        balloonState.phase = 'measuring';
+        setPumpButtonsDisabled(true);
+        sound.stopBgm();
+        sound.playWhistle();
+        hintText.textContent = '時間到！紅色測量線正在由下往上比大小...';
+
+        const pm = getBalloonMetrics(player);
+        balloonState.measureY = pm.stageY + 6;
+        balloonState.measureProgress = 0;
+        balloonState.measureCheckedPlayer = false;
+        balloonState.measureCheckedBot = false;
+        balloonState.phaseTimer = 0.55;
+      }
+
+      function finishBalloonRound() {
+        sound.stopMeasureTone();
+        balloonState.phase = 'ended';
+        setPumpButtonsDisabled(true);
+
+        const is2P = balloonState.mode === '2p';
+        if (balloonState.winner === 'player') {
+          balloonState.scorePlayer++;
+          spawnConfetti();
+          sound.playResult('win');
+        } else if (balloonState.winner === 'bot') {
+          balloonState.scoreBot++;
+          if (is2P) {
+            spawnConfetti();
+            sound.playResult('win');
+          } else {
+            sound.playResult('lose');
+          }
+        } else {
+          sound.playResult('draw');
+        }
+
+        scorePlayerEl.textContent = String(balloonState.scorePlayer);
+        scoreBotEl.textContent = String(balloonState.scoreBot);
+        hubStatBalloon.textContent = is2P
+          ? `本次戰績（2P）：玩家 1 ${balloonState.scorePlayer} : ${balloonState.scoreBot} 玩家 2`
+          : `本次戰績（1P）：玩家 ${balloonState.scorePlayer} 勝 : ${balloonState.scoreBot} 敗`;
+
+        if (balloonState.winner === 'player') {
+          resultBadge.textContent = is2P ? '🏆 玩家 1 勝利！' : '🎉 勝利！';
+          resultBadge.className = 'inline-block text-xs font-black px-3 py-1 rounded-full mb-2 bg-sky-100 text-sky-800';
+          resultTitle.textContent = is2P ? '玩家 1 獲勝！' : '你贏了！';
+        } else if (balloonState.winner === 'bot') {
+          resultBadge.textContent = is2P ? '🏆 玩家 2 勝利！' : '💥 落敗';
+          resultBadge.className = 'inline-block text-xs font-black px-3 py-1 rounded-full mb-2 bg-rose-100 text-rose-800';
+          resultTitle.textContent = is2P ? '玩家 2 獲勝！' : '電腦獲勝！';
+        } else {
+          resultBadge.textContent = '🤝 平手';
+          resultBadge.className = 'inline-block text-xs font-black px-3 py-1 rounded-full mb-2 bg-amber-100 text-amber-800';
+          resultTitle.textContent = '勢均力敵！';
+        }
+        resultSub.textContent = balloonState.winReason;
+
+        playerFillStat.textContent = player.popped ? '爆裂！' : `${player.fill.toFixed(1)}%`;
+        playerLimitStat.textContent = `隱藏爆破點：${player.popLimit.toFixed(1)}%`;
+        playerStatusTag.textContent = player.popped ? '已爆裂' : (balloonState.winner === 'player' ? '1st 獲勝' : '完好');
+        playerStatusTag.className = player.popped
+          ? 'px-1.5 py-0.5 rounded bg-rose-200 text-rose-900 text-[11px]'
+          : 'px-1.5 py-0.5 rounded bg-sky-200 text-sky-900 text-[11px]';
+
+        botFillStat.textContent = bot.popped ? '爆裂！' : `${bot.fill.toFixed(1)}%`;
+        botLimitStat.textContent = `隱藏爆破點：${bot.popLimit.toFixed(1)}%`;
+        botStatusTag.textContent = bot.popped ? '已爆裂' : (balloonState.winner === 'bot' ? '1st 獲勝' : '完好');
+        botStatusTag.className = bot.popped
+          ? 'px-1.5 py-0.5 rounded bg-rose-200 text-rose-900 text-[11px]'
+          : 'px-1.5 py-0.5 rounded bg-emerald-200 text-emerald-900 text-[11px]';
+
+        startCard.classList.add('hidden');
+        resultCard.classList.remove('hidden');
+        overlay.classList.remove('opacity-0', 'pointer-events-none');
+      }
+
+      function updateContestantPhysics(c, dt) {
+        c.displayFill += (c.fill - c.displayFill) * Math.min(1, dt * 16);
+        if (c.pumpAnim > 0) c.pumpAnim = Math.max(0, c.pumpAnim - dt * 6.5);
+        const force = -180 * c.squash - 13 * c.squashVel;
+        c.squashVel += force * dt;
+        c.squash += c.squashVel * dt;
+
+        const tension = Math.max(0, (c.displayFill - 72) / 28);
+        c.wobblePhase += dt * (4 + tension * 22);
+
+        if (!c.popped && c.displayFill >= 81 && balloonState.phase === 'playing') {
+          c.sweatTimer -= dt;
+          if (c.sweatTimer <= 0) {
+            c.sweatTimer = 0.65 - tension * 0.35 + Math.random() * 0.45;
+            c.sweatDrops.push({ x: (Math.random() - 0.5) * 18, y: -26, vy: 28 + Math.random() * 18, life: 0.55 });
+          }
+        }
+        for (let i = c.sweatDrops.length - 1; i >= 0; i--) {
+          const d = c.sweatDrops[i];
+          d.y += d.vy * dt;
+          d.life -= dt;
+          if (d.life <= 0) c.sweatDrops.splice(i, 1);
+        }
+      }
+
+      function updateBotAI(dt) {
+        if (balloonState.phase !== 'playing' || bot.popped || bot.botStopped) return;
+        const cfg = BOT_CONFIG;
+        if (balloonState.timeLeft < 4.0 && !player.popped) {
+          if (player.fill > bot.fill + 1.5 && bot.fill < cfg.chaseCap) {
+            bot.botTarget = Math.min(cfg.chaseCap, Math.max(bot.botTarget, player.fill + 1.5));
+          }
+        }
+        if (bot.fill >= bot.botTarget) {
+          bot.botStopped = true;
+          return;
+        }
+        bot.botNextPump -= dt;
+        if (bot.botNextPump <= 0) {
+          pumpContestant(bot);
+          const cautionFactor = bot.fill > 76 ? 1.55 : 1.0;
+          const baseInt = cfg.pumpIntervalMin + Math.random() * (cfg.pumpIntervalMax - cfg.pumpIntervalMin);
+          bot.botNextPump = baseInt * cautionFactor;
+        }
+      }
+
+      function updateBalloon(dt) {
+        balloonState.globalTime += dt;
+        balloonState.clouds.forEach((cl) => {
+          cl.x += cl.speed * dt;
+          if (cl.x > 1.15) cl.x = -0.15;
+        });
+        if (balloonState.shakeTime > 0) balloonState.shakeTime = Math.max(0, balloonState.shakeTime - dt);
+
+        for (let i = balloonState.particles.length - 1; i >= 0; i--) {
+          const p = balloonState.particles[i];
+          p.life -= dt;
+          if (p.life <= 0) { balloonState.particles.splice(i, 1); continue; }
+          if (p.ring) {
+            const t = 1 - p.life / p.maxLife;
+            p.r = p.maxR * (0.25 + 0.75 * t);
+          } else {
+            p.vy += 680 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vRot * dt;
+          }
+        }
+        for (let i = balloonState.confetti.length - 1; i >= 0; i--) {
+          const cf = balloonState.confetti[i];
+          cf.x += cf.vx * dt + Math.sin(balloonState.globalTime * 4 + i) * 20 * dt;
+          cf.y += cf.vy * dt; cf.rot += cf.vRot * dt;
+          if (cf.y > balloonState.height + 30) balloonState.confetti.splice(i, 1);
+        }
+
+        updateContestantPhysics(player, dt);
+        updateContestantPhysics(bot, dt);
+
+        if (balloonState.phase === 'countdown') {
+          balloonState.countdownTimer -= dt;
+          if (balloonState.countdownTimer <= 0) {
+            balloonState.countdownVal--;
+            if (balloonState.countdownVal > 0) {
+              balloonState.countdownTimer = 0.85;
+              sound.playCountdown(false);
+            } else {
+              balloonState.phase = 'playing';
+              balloonState.goFlashTimer = 0.85;
+              setPumpButtonsDisabled(false);
+              hintText.textContent = '狂按空白鍵打氣！注意氣球晃動、表面變化與橡膠緊繃聲！';
+              sound.playCountdown(true);
+              sound.startBgm();
+            }
+          }
+        } else if (balloonState.phase === 'playing') {
+          if (balloonState.goFlashTimer > 0) balloonState.goFlashTimer = Math.max(0, balloonState.goFlashTimer - dt);
+          balloonState.timeLeft = Math.max(0, balloonState.timeLeft - dt);
+          sound.setBgmUrgent(balloonState.timeLeft <= 3.5);
+          if (balloonState.mode === '1p') updateBotAI(dt);
+
+          const maxHumanFill = Math.max(
+            !player.popped ? player.fill : 0,
+            (balloonState.mode === '2p' && !bot.popped) ? bot.fill : 0
+          );
+          if (maxHumanFill >= 82) {
+            balloonState.idleCreakTimer -= dt;
+            if (balloonState.idleCreakTimer <= 0) {
+              const t = Math.min(1, (maxHumanFill - 82) / 18);
+              balloonState.idleCreakTimer = 0.9 - t * 0.45 + Math.random() * 0.5;
+              sound.playIdleCreak(maxHumanFill);
+            }
+          }
+
+          if (balloonState.timeLeft <= 0) beginMeasuring();
+        } else if (balloonState.phase === 'pop_wait') {
+          balloonState.phaseTimer -= dt;
+          if (balloonState.phaseTimer <= 0) finishBalloonRound();
+        } else if (balloonState.phase === 'measuring') {
+          if (balloonState.phaseTimer > 0) {
+            balloonState.phaseTimer -= dt;
+            if (balloonState.phaseTimer <= 0) sound.startMeasureTone();
+            return;
+          }
+          const pm = getBalloonMetrics(player);
+          const bm = getBalloonMetrics(bot);
+          const highestTop = Math.min(pm.topY, bm.topY);
+          const targetStopY = highestTop - 22;
+          const totalDist = Math.max(40, pm.stageY + 6 - targetStopY);
+          const riseSpeed = totalDist / 2.2;
+          balloonState.measureY -= riseSpeed * dt;
+          balloonState.measureProgress = Math.max(0, Math.min(1, (pm.stageY + 6 - balloonState.measureY) / totalDist));
+          sound.updateMeasureTone(balloonState.measureProgress);
+
+          const diff = player.fill - bot.fill;
+          const isTie = Math.abs(diff) < 0.25;
+
+          if (!balloonState.measureCheckedPlayer && balloonState.measureY <= pm.topY) {
+            balloonState.measureCheckedPlayer = true;
+            if (isTie) { balloonState.playerRankLabel = '平手！'; sound.playMarkChime(true); }
+            else if (diff < 0) { balloonState.playerRankLabel = '2nd'; sound.playMarkChime(false); }
+            else { balloonState.playerRankLabel = '1st 獲勝！'; sound.playMarkChime(true); }
+          }
+          if (!balloonState.measureCheckedBot && balloonState.measureY <= bm.topY) {
+            balloonState.measureCheckedBot = true;
+            if (isTie) { balloonState.botRankLabel = '平手！'; sound.playMarkChime(true); }
+            else if (diff > 0) { balloonState.botRankLabel = '2nd'; sound.playMarkChime(false); }
+            else { balloonState.botRankLabel = '1st 獲勝！'; sound.playMarkChime(true); }
+          }
+          if (balloonState.measureY <= targetStopY) {
+            sound.stopMeasureTone();
+            if (isTie) {
+              balloonState.winner = 'draw';
+              balloonState.winReason = '兩顆氣球幾乎一樣大！';
+            } else if (diff > 0) {
+              balloonState.winner = 'player';
+              balloonState.winReason = balloonState.mode === '2p'
+                ? `玩家 1 的氣球比玩家 2 大了 ${diff.toFixed(1)}%！`
+                : `你的氣球比電腦大了 ${diff.toFixed(1)}%！`;
+            } else {
+              balloonState.winner = 'bot';
+              balloonState.winReason = balloonState.mode === '2p'
+                ? `玩家 2 的氣球比玩家 1 大了 ${(-diff).toFixed(1)}%！`
+                : `電腦的氣球比你大了 ${(-diff).toFixed(1)}%！`;
+            }
+            balloonState.phase = 'pop_wait';
+            balloonState.phaseTimer = 1.0;
+          }
+        }
+      }
+
+      function drawBackground(w, h) {
+        const sky = ctx.createLinearGradient(0, 0, 0, h * 0.72);
+        sky.addColorStop(0, '#38bdf8'); sky.addColorStop(0.65, '#bae6fd'); sky.addColorStop(1, '#fef9c3');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        balloonState.clouds.forEach((cl) => {
+          const cx = cl.x * w, cy = cl.y * h, r = 22 * cl.s;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.arc(cx + r * 0.9, cy - r * 0.2, r * 0.85, 0, Math.PI * 2);
+          ctx.arc(cx + r * 1.7, cy + r * 0.05, r * 0.75, 0, Math.PI * 2);
+          ctx.arc(cx - r * 0.8, cy + r * 0.1, r * 0.7, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.7);
+        ctx.quadraticCurveTo(w * 0.25, h * 0.52, w * 0.5, h * 0.65);
+        ctx.quadraticCurveTo(w * 0.78, h * 0.5, w, h * 0.68);
+        ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+
+        const treeX = w * 0.5, trunkW = Math.min(95, w * 0.12), trunkTop = h * 0.25, trunkBot = h * 0.72;
+        ctx.fillStyle = '#b45309';
+        ctx.beginPath();
+        ctx.moveTo(treeX - trunkW * 0.45, trunkTop);
+        ctx.quadraticCurveTo(treeX - trunkW * 0.55, (trunkTop + trunkBot) * 0.5, treeX - trunkW * 0.85, trunkBot);
+        ctx.lineTo(treeX + trunkW * 0.85, trunkBot);
+        ctx.quadraticCurveTo(treeX + trunkW * 0.55, (trunkTop + trunkBot) * 0.5, treeX + trunkW * 0.45, trunkTop);
+        ctx.closePath(); ctx.fill();
+
+        ctx.fillStyle = '#78350f';
+        ctx.beginPath(); ctx.ellipse(treeX, h * 0.45, trunkW * 0.16, trunkW * 0.22, 0, 0, Math.PI * 2); ctx.fill();
+
+        const canopyR = Math.min(115, w * 0.16);
+        [
+          { dx: -canopyR * 1.15, dy: 28, r: canopyR * 0.78, c: '#16a34a' },
+          { dx: canopyR * 1.15, dy: 28, r: canopyR * 0.78, c: '#16a34a' },
+          { dx: -canopyR * 0.55, dy: -8, r: canopyR * 0.88, c: '#22c55e' },
+          { dx: canopyR * 0.55, dy: -8, r: canopyR * 0.88, c: '#22c55e' },
+          { dx: 0, dy: -22, r: canopyR * 0.95, c: '#4ade80' }
+        ].forEach((f) => {
+          ctx.fillStyle = f.c; ctx.beginPath(); ctx.arc(treeX + f.dx, h * 0.22 + f.dy, f.r, 0, Math.PI * 2); ctx.fill();
+        });
+
+        [[-0.9, 0.25], [-0.45, 0.14], [0.48, 0.16], [0.92, 0.26], [0.0, 0.11], [-0.2, 0.27], [0.28, 0.28]].forEach(([fx, fy], idx) => {
+          ctx.fillStyle = idx % 2 === 0 ? '#fb923c' : '#f43f5e';
+          ctx.beginPath(); ctx.arc(treeX + fx * canopyR, h * fy, Math.max(5, canopyR * 0.085), 0, Math.PI * 2); ctx.fill();
+        });
+
+        const crowdBaseY = h * 0.69;
+        ctx.fillStyle = '#fef3c7'; ctx.fillRect(0, crowdBaseY - 12, w, h * 0.14);
+
+        const excited = balloonState.phase === 'ended' || balloonState.phase === 'pop_wait' || balloonState.phase === 'measuring';
+        balloonState.crowd.forEach((ch) => {
+          const cx = ch.xFrac * w;
+          const jump = Math.abs(Math.sin(balloonState.globalTime * ch.speed + ch.phase)) * (excited ? 8 : 3);
+          const cy = crowdBaseY + ch.row * 14 - jump;
+          const r = Math.max(7, Math.min(12, w * 0.013));
+          ctx.fillStyle = ch.color; ctx.beginPath(); ctx.arc(cx, cy + r * 0.6, r * 0.85, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = '#fff7ed'; ctx.beginPath(); ctx.arc(cx, cy, r * 0.72, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = ch.color; ctx.beginPath(); ctx.arc(cx, cy - r * 0.2, r * 0.82, Math.PI, 0); ctx.fill();
+        });
+
+        const fenceY = h * 0.72, postW = Math.max(14, w / 34);
+        const fenceColors = ['#fca5a5', '#fcd34d', '#93c5fd', '#86efac', '#f9a8d4'];
+        for (let i = 0; i * postW < w + postW; i++) {
+          ctx.fillStyle = fenceColors[i % fenceColors.length];
+          ctx.beginPath(); ctx.roundRect(i * postW + 1, fenceY - 16, postW - 2, 26, [8, 8, 0, 0]); ctx.fill();
+        }
+
+        ctx.fillStyle = '#22c55e'; ctx.fillRect(0, h * 0.74, w, h * 0.26);
+
+        const stageY = h * 0.82, stageRX = w * 0.46, stageRY = Math.min(72, h * 0.14);
+        ctx.fillStyle = 'rgba(20, 83, 45, 0.35)';
+        ctx.beginPath(); ctx.ellipse(w * 0.5, stageY + 18, stageRX * 1.03, stageRY * 1.05, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#d97706';
+        ctx.beginPath(); ctx.ellipse(w * 0.5, stageY + 10, stageRX, stageRY, 0, 0, Math.PI * 2); ctx.fill();
+
+        const stageGrad = ctx.createRadialGradient(w * 0.5, stageY - 10, 20, w * 0.5, stageY, stageRX);
+        stageGrad.addColorStop(0, '#fef08a'); stageGrad.addColorStop(0.75, '#facc15'); stageGrad.addColorStop(1, '#f59e0b');
+        ctx.fillStyle = stageGrad;
+        ctx.beginPath(); ctx.ellipse(w * 0.5, stageY, stageRX, stageRY, 0, 0, Math.PI * 2); ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(w * 0.5, stageY, stageRX * 0.88, stageRY * 0.82, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+
+      function drawCharacterAndPump(c, m) {
+        const dir = c.isPlayer ? -1 : 1;
+        const charX = m.centerX + dir * Math.min(95, balloonState.width * 0.125);
+        const baseY = m.stageY + 6;
+        const pumpX = m.centerX + dir * Math.min(54, balloonState.width * 0.07);
+
+        ctx.strokeStyle = c.isPlayer ? '#38bdf8' : '#fb7185';
+        ctx.lineWidth = 7; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(pumpX, baseY - 6);
+        ctx.quadraticCurveTo((pumpX + m.centerX) * 0.5, baseY + 12, m.centerX, m.nozzleY + 10);
+        ctx.stroke();
+
+        ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.ellipse(m.centerX, baseY + 2, 26, 9, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#94a3b8'; ctx.fillRect(m.centerX - 11, m.nozzleY, 22, baseY - m.nozzleY + 2);
+        ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.ellipse(m.centerX, m.nozzleY, 13, 5, 0, 0, Math.PI * 2); ctx.fill();
+
+        const pumpH = 32;
+        ctx.fillStyle = c.isPlayer ? '#0284c7' : '#e11d48';
+        ctx.beginPath(); ctx.roundRect(pumpX - 10, baseY - pumpH, 20, pumpH, 5); ctx.fill();
+
+        const handleY = baseY - pumpH - 18 + c.pumpAnim * 16;
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(pumpX, baseY - pumpH); ctx.lineTo(pumpX, handleY); ctx.stroke();
+        ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.roundRect(pumpX - 15, handleY - 4, 30, 8, 4); ctx.fill();
+
+        const bob = c.popped ? 0 : c.pumpAnim * 5;
+        const dizzy = c.popped ? Math.sin(balloonState.globalTime * 16) * 0.15 : 0;
+        ctx.save();
+        ctx.translate(charX, baseY + bob);
+        ctx.rotate(dizzy);
+
+        ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.beginPath(); ctx.ellipse(0, 2, 18, 6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = c.isPlayer ? '#0ea5e9' : '#f43f5e'; ctx.beginPath(); ctx.roundRect(-14, -28, 28, 28, 10); ctx.fill();
+        ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(0, -39, 15, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = c.isPlayer ? '#0284c7' : '#be123c'; ctx.beginPath(); ctx.arc(0, -42, 15.5, Math.PI, 0); ctx.fill();
+        ctx.fillRect(-16, -44, 32, 5);
+
+        ctx.fillStyle = '#1e293b';
+        if (c.popped) {
+          ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
+          [-5, 5].forEach((ex) => {
+            ctx.beginPath();
+            ctx.moveTo(ex - 2.5, -40); ctx.lineTo(ex + 2.5, -35);
+            ctx.moveTo(ex + 2.5, -40); ctx.lineTo(ex - 2.5, -35);
+            ctx.stroke();
+          });
+        } else {
+          ctx.beginPath(); ctx.arc(-5, -38, 2.2, 0, Math.PI * 2); ctx.arc(5, -38, 2.2, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          if (c.displayFill >= 83) ctx.arc(0, -31, 3.2, Math.PI * 1.15, Math.PI * 1.85);
+          else ctx.arc(0, -34, 3.2, 0.15 * Math.PI, 0.85 * Math.PI);
+          ctx.stroke();
+        }
+
+        c.sweatDrops.forEach((d) => {
+          ctx.fillStyle = `rgba(56, 189, 248, ${Math.min(1, d.life * 2)})`;
+          ctx.beginPath(); ctx.arc(d.x, d.y - 18, 2.8, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+
+        const is2P = balloonState.mode === '2p';
+        const label = c.isPlayer ? (is2P ? '玩家 1' : '玩家 (你)') : (is2P ? '玩家 2' : '電腦');
+        const keyHint = c.isPlayer ? (is2P ? 'A' : 'Space') : (is2P ? 'L' : '');
+
+        ctx.save();
+        ctx.font = '800 13px "Noto Sans TC", "Inter", sans-serif';
+        const fullText = keyHint ? `${label}  [${keyHint}]` : label;
+        const tw = ctx.measureText(fullText).width + 22;
+        const py = m.stageY + 24;
+        ctx.fillStyle = c.isPlayer ? 'rgba(2, 132, 199, 0.94)' : 'rgba(225, 29, 72, 0.94)';
+        ctx.beginPath(); ctx.roundRect(m.centerX - tw * 0.5, py, tw, 26, 13); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(fullText, m.centerX, py + 13.5);
+
+        if (keyHint && (balloonState.phase === 'countdown' || (balloonState.phase === 'playing' && balloonState.goFlashTimer > 0))) {
+          const bounce = Math.sin(balloonState.globalTime * 10) * 4;
+          const kx = charX, ky = baseY - 82 + bounce;
+          ctx.font = '900 14px "Inter", "Noto Sans TC", sans-serif';
+          const kw = ctx.measureText(keyHint).width + 26;
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(kx - kw * 0.5, ky - 14, kw, 30, 10); ctx.fill();
+          ctx.fillStyle = c.isPlayer ? '#38bdf8' : '#fb7185';
+          ctx.beginPath(); ctx.roundRect(kx - kw * 0.5, ky - 18, kw, 30, 10); ctx.fill();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = '#ffffff'; ctx.fillText(keyHint, kx, ky - 2.5);
+        }
+        ctx.restore();
+      }
+
+      function drawFruitBalloon(c, m) {
+        if (c.popped) return;
+        const fruit = FRUITS[balloonState.activeFruitKey];
+        const fill = c.displayFill;
+        const wobbleStrength = Math.max(0, (fill - 74) / 26);
+        const jitterX = Math.sin(c.wobblePhase * 1.9) * (wobbleStrength * wobbleStrength * 4.5);
+        const jitterY = Math.cos(c.wobblePhase * 2.3) * (wobbleStrength * wobbleStrength * 2.5);
+        const wobbleRot = Math.sin(c.wobblePhase) * (wobbleStrength * 0.045);
+        const sx = 1 + c.squash * 0.09 + wobbleStrength * 0.025 * Math.sin(c.wobblePhase * 2.6);
+        const sy = 1 - c.squash * 0.08 - wobbleStrength * 0.02 * Math.sin(c.wobblePhase * 2.6);
+
+        ctx.save();
+        ctx.translate(m.centerX + jitterX, m.centerY + jitterY);
+        ctx.rotate(wobbleRot);
+        ctx.scale(sx, sy);
+
+        const r = m.radius;
+        ctx.fillStyle = fruit.dark;
+        ctx.beginPath(); ctx.moveTo(-8, r * 0.94); ctx.lineTo(8, r * 0.94); ctx.lineTo(4, r * 1.07); ctx.lineTo(-4, r * 1.07); ctx.closePath(); ctx.fill();
+
+        ctx.save();
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.clip();
+
+        const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r * 1.05);
+        grad.addColorStop(0, fruit.light); grad.addColorStop(0.55, fruit.base); grad.addColorStop(1, fruit.dark);
+        ctx.fillStyle = grad; ctx.fillRect(-r, -r, r * 2, r * 2);
+
+        if (fruit.pattern === 'stripes') {
+          ctx.strokeStyle = fruit.stripe; ctx.lineWidth = Math.max(4, r * 0.12); ctx.globalAlpha = 0.52;
+          for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.ellipse(i * r * 0.32, 0, r * 0.14, r * 1.06, 0, 0, Math.PI * 2); ctx.stroke(); }
+          ctx.globalAlpha = 1;
+        } else if (fruit.pattern === 'seeds') {
+          ctx.fillStyle = fruit.stripe; ctx.globalAlpha = 0.72;
+          [0.2, 0.9, 1.6, 2.3, 3.0, 3.8, 4.5, 5.2, 5.9].forEach((a, idx) => {
+            const dist = (idx % 2 === 0 ? 0.45 : 0.72) * r;
+            ctx.beginPath(); ctx.ellipse(Math.cos(a) * dist, Math.sin(a) * dist, r * 0.035, r * 0.06, a, 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.globalAlpha = 1;
+        } else if (fruit.pattern === 'net') {
+          ctx.strokeStyle = fruit.stripe; ctx.lineWidth = Math.max(1.5, r * 0.03); ctx.globalAlpha = 0.45;
+          for (let i = -3; i <= 3; i++) {
+            ctx.beginPath(); ctx.moveTo(i * r * 0.35, -r); ctx.lineTo(i * r * 0.35 + r * 0.4, r); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(i * r * 0.35, -r); ctx.lineTo(i * r * 0.35 - r * 0.4, r); ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        } else if (fruit.pattern === 'pores') {
+          ctx.fillStyle = fruit.stripe; ctx.globalAlpha = 0.22;
+          for (let i = 0; i < 18; i++) {
+            const ang = i * 2.39996, dist = Math.sqrt(i / 18) * r * 0.82;
+            ctx.beginPath(); ctx.arc(Math.cos(ang) * dist, Math.sin(ang) * dist, Math.max(2, r * 0.025), 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        if (fill > 75) {
+          const stretchAlpha = Math.min(0.42, ((fill - 75) / 25) * 0.42);
+          const thinGrad = ctx.createRadialGradient(0, 0, r * 0.15, 0, 0, r);
+          thinGrad.addColorStop(0, fruit.stretchTint); thinGrad.addColorStop(0.75, 'rgba(255,255,255,0.45)'); thinGrad.addColorStop(1, 'rgba(255,220,200,0.12)');
+          ctx.fillStyle = thinGrad; ctx.globalAlpha = stretchAlpha; ctx.fillRect(-r, -r, r * 2, r * 2); ctx.globalAlpha = 1;
+        }
+
+        const glossBoost = 1 + wobbleStrength * 0.28;
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.38 + wobbleStrength * 0.18})`;
+        ctx.beginPath(); ctx.ellipse(-r * 0.32, -r * 0.32, r * 0.22 * glossBoost, r * 0.12 * glossBoost, -Math.PI * 0.25, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.beginPath(); ctx.arc(-r * 0.14, -r * 0.54, r * 0.06, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        ctx.strokeStyle = fill > 84 ? 'rgba(255,255,255,0.55)' : 'rgba(0,0,0,0.15)';
+        ctx.lineWidth = fill > 84 ? 2.5 : 2;
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+
+        ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.ellipse(6, -r - 3, 10, 5, -0.35, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#78350f'; ctx.fillRect(-2.5, -r - 9, 5, 10);
+        ctx.restore();
+      }
+
+      function drawTimerBadge(w) {
+        const cx = w * 0.5, cy = 44;
+        const secs = Math.ceil(balloonState.timeLeft);
+        const urgent = balloonState.phase === 'playing' && balloonState.timeLeft <= 3.5;
+        const pulse = urgent ? 1 + Math.sin(balloonState.globalTime * 14) * 0.07 : 1;
+        ctx.save(); ctx.translate(cx, cy); ctx.scale(pulse, pulse);
+        ctx.fillStyle = urgent ? '#ef4444' : '#d97706'; ctx.beginPath(); ctx.roundRect(-42, -26, 84, 52, 16); ctx.fill();
+        ctx.fillStyle = urgent ? '#7f1d1d' : '#1e293b'; ctx.beginPath(); ctx.roundRect(-37, -21, 74, 42, 12); ctx.fill();
+        ctx.fillStyle = urgent ? '#fef08a' : '#ffffff'; ctx.font = '900 28px "Inter", "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(secs), 0, 1);
+        ctx.restore();
+      }
+
+      function drawRankBadge(text, x, y, isWinner) {
+        if (!text) return;
+        ctx.save(); ctx.font = '900 18px "Noto Sans TC", "Inter", sans-serif';
+        const tw = ctx.measureText(text).width + 28;
+        ctx.fillStyle = isWinner ? '#facc15' : '#ffffff'; ctx.strokeStyle = isWinner ? '#b45309' : '#64748b'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(x - tw * 0.5, y - 18, tw, 36, 18); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = isWinner ? '#78350f' : '#334155'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(text, x, y + 1); ctx.restore();
+      }
+
+      function drawMeasuringLine(w) {
+        if (balloonState.phase !== 'measuring' && !(balloonState.phase === 'pop_wait' && !player.popped && !bot.popped)) return;
+        if (balloonState.phase === 'measuring' && balloonState.phaseTimer > 0) return;
+        const y = balloonState.measureY;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)'; ctx.lineWidth = 7; ctx.setLineDash([14, 10]);
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 4; ctx.setLineDash([14, 10]);
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        ctx.setLineDash([]); ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.moveTo(6, y - 8); ctx.lineTo(20, y); ctx.lineTo(6, y + 8); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(w - 6, y - 8); ctx.lineTo(w - 20, y); ctx.lineTo(w - 6, y + 8); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+
+      function drawCenterBanner(w, h) {
+        let text = '', color = '#facc15', stroke = '#b45309';
+        if (balloonState.phase === 'countdown') { text = String(balloonState.countdownVal); color = '#fde047'; stroke = '#c2410c'; }
+        else if (balloonState.phase === 'playing' && balloonState.goFlashTimer > 0) { text = 'GO!'; color = '#4ade80'; stroke = '#15803d'; }
+        else if (balloonState.phase === 'measuring' && balloonState.phaseTimer > 0) { text = 'FINISH!'; color = '#fb923c'; stroke = '#9a3412'; }
+        if (!text) return;
+        ctx.save(); ctx.font = '900 68px "Inter", "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 10; ctx.strokeStyle = stroke;
+        ctx.strokeText(text, w * 0.5, h * 0.44); ctx.fillStyle = color; ctx.fillText(text, w * 0.5, h * 0.44); ctx.restore();
+      }
+
+      function drawParticles() {
+        balloonState.particles.forEach((p) => {
+          const alpha = Math.max(0, Math.min(1, p.life / p.maxLife));
+          ctx.save(); ctx.globalAlpha = alpha;
+          if (p.ring) {
+            ctx.strokeStyle = p.color; ctx.lineWidth = 6 * alpha;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.stroke();
+          } else {
+            ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.color;
+            ctx.beginPath(); ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+        });
+        balloonState.confetti.forEach((cf) => {
+          ctx.save(); ctx.translate(cf.x, cf.y); ctx.rotate(cf.rot); ctx.fillStyle = cf.color;
+          ctx.fillRect(-cf.w * 0.5, -cf.h * 0.5, cf.w, cf.h); ctx.restore();
+        });
+      }
+
+      function renderBalloon() {
+        const w = balloonState.width, h = balloonState.height;
+        ctx.save();
+        if (balloonState.shakeTime > 0) {
+          const mag = balloonState.shakeMag * (balloonState.shakeTime / 0.42);
+          ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+        }
+        drawBackground(w, h);
+        const pm = getBalloonMetrics(player), bm = getBalloonMetrics(bot);
+        drawCharacterAndPump(player, pm);
+        drawCharacterAndPump(bot, bm);
+        drawFruitBalloon(player, pm);
+        drawFruitBalloon(bot, bm);
+        drawMeasuringLine(w);
+        if (balloonState.playerRankLabel) drawRankBadge(balloonState.playerRankLabel, pm.centerX, pm.stageY - 12, balloonState.playerRankLabel.includes('1st'));
+        if (balloonState.botRankLabel) drawRankBadge(balloonState.botRankLabel, bm.centerX, bm.stageY - 12, balloonState.botRankLabel.includes('1st'));
+        drawParticles();
+        drawTimerBadge(w);
+        drawCenterBanner(w, h);
+        ctx.restore();
+      }
+
+      function resizeBalloonCanvas() {
+        if (activeView !== 'balloon') return;
+        const rect = stageWrap.getBoundingClientRect();
+        balloonState.width = Math.max(300, Math.floor(rect.width));
+        balloonState.height = Math.max(260, Math.floor(rect.height));
+        balloonState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(balloonState.width * balloonState.dpr);
+        canvas.height = Math.floor(balloonState.height * balloonState.dpr);
+        ctx.setTransform(balloonState.dpr, 0, 0, balloonState.dpr, 0, 0);
+        renderBalloon();
+      }
+
+      let balloonLastTs = 0;
+      let balloonRafId = null;
+
+      function balloonLoop(ts) {
+        if (activeView !== 'balloon') return;
+        if (!balloonLastTs) balloonLastTs = ts;
+        const dt = Math.min(0.05, (ts - balloonLastTs) / 1000);
+        balloonLastTs = ts;
+        updateBalloon(dt);
+        renderBalloon();
+        balloonRafId = requestAnimationFrame(balloonLoop);
+      }
+
+      function startBalloonRuntime() {
+        stopBalloonRuntime();
+        resizeBalloonCanvas();
+        balloonLastTs = 0;
+        balloonRafId = requestAnimationFrame(balloonLoop);
+      }
+
+      function stopBalloonRuntime() {
+        if (balloonRafId) {
+          cancelAnimationFrame(balloonRafId);
+          balloonRafId = null;
+        }
+        if (balloonState.phase !== 'idle') {
+          resetBalloonToIdle();
+        }
+      }
+
+      function handlePumpP1() {
+        if (activeView !== 'balloon' || balloonState.phase !== 'playing' || player.popped) return;
+        pumpContestant(player);
+      }
+
+      function handlePumpP2() {
+        if (activeView !== 'balloon' || balloonState.mode !== '2p' || balloonState.phase !== 'playing' || bot.popped) return;
+        pumpContestant(bot);
+      }
+
+      pumpBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); handlePumpP1(); });
+      pumpBtnP1.addEventListener('pointerdown', (e) => { e.preventDefault(); handlePumpP1(); });
+      pumpBtnP2.addEventListener('pointerdown', (e) => { e.preventDefault(); handlePumpP2(); });
+      document.querySelectorAll('.mode-btn, .mode-card-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setMode(btn.getAttribute('data-mode')));
+      });
+      startBtn.addEventListener('click', startBalloonRound);
+      restartBtn.addEventListener('click', startBalloonRound);
+      fruitSelect.addEventListener('change', () => {
+        balloonState.fruitMode = fruitSelect.value;
+        if (balloonState.fruitMode !== 'random') balloonState.activeFruitKey = balloonState.fruitMode;
+      });
+      window.addEventListener('resize', resizeBalloonCanvas);
+
+      // ============================================================
+      // GAME 2: 通知大作戰 (Go/No-Go 反應抑制)
+      // ============================================================
+      const notifScoreEl = document.getElementById('notifScoreEl');
+      const notifFalseEl = document.getElementById('notifFalseEl');
+      const notifMissEl = document.getElementById('notifMissEl');
+      const notifTimeEl = document.getElementById('notifTimeEl');
+      const notifLevelTag = document.getElementById('notifLevelTag');
+      const notifFeed = document.getElementById('notifFeed');
+      const notifFloatLayer = document.getElementById('notifFloatLayer');
+      const phoneFrame = document.getElementById('phoneFrame');
+      const notifOverlay = document.getElementById('notifOverlay');
+      const notifStartCard = document.getElementById('notifStartCard');
+      const notifResultCard = document.getElementById('notifResultCard');
+      const notifStartBtn = document.getElementById('notifStartBtn');
+      const notifRestartBtn = document.getElementById('notifRestartBtn');
+      const notifGradeBadge = document.getElementById('notifGradeBadge');
+      const notifResultTitle = document.getElementById('notifResultTitle');
+      const notifResultInsight = document.getElementById('notifResultInsight');
+      const notifResFalseRate = document.getElementById('notifResFalseRate');
+      const notifResFalseDetail = document.getElementById('notifResFalseDetail');
+      const notifResHitCount = document.getElementById('notifResHitCount');
+      const notifResHitDetail = document.getElementById('notifResHitDetail');
+      const notifResMissCount = document.getElementById('notifResMissCount');
+      const notifResScore = document.getElementById('notifResScore');
+      const notifResRt = document.getElementById('notifResRt');
+
+      // Notification pools: True Go targets vs. progressively trickier No-Go decoys
+      const NOTIF_GO_POOL = [
+        { app: '班導師', title: '明天模擬考時間改為 08:10', icon: '📌' },
+        { app: '媽媽', title: '鑰匙放在鞋櫃上，回家記得鎖門', icon: '📌' },
+        { app: '專題組長', title: '簡報檔案已更新，請確認你的部分', icon: '📌' },
+        { app: '教務處', title: '報名表截止日改到今天下午五點', icon: '📌' },
+        { app: '爸爸', title: '我到校門口了，整理好就下來', icon: '📌' },
+        { app: '科展指導', title: '實驗室密碼變更，上課前先看', icon: '📌' }
+      ];
+
+      const NOTIF_NOGO_EASY = [
+        { tag: '按讚通知', app: 'IGram', title: '小宇 和其他 12 人對你的限動按讚', icon: '❤️', tone: 'pink' },
+        { tag: '影片推薦', app: 'ShortTok', title: '為你推薦：30 秒看懂貓咪冷知識！', icon: '🎬', tone: 'purple' },
+        { tag: '遊戲邀請', app: '峽谷對決', title: '阿凱 邀請你加入排位戰（缺 1 人）', icon: '🎮', tone: 'emerald' },
+        { tag: '閒聊訊息', app: '群組聊天', title: '哈哈哈哈剛剛那個迷因超好笑 😂', icon: '💬', tone: 'slate' },
+        { tag: '影片推薦', app: 'TubeShort', title: '你訂閱的頻道剛上傳了新挑戰影片', icon: '🔥', tone: 'orange' }
+      ];
+
+      // High-similarity decoys in Phase 2 & 3 (mimic important styling & wording!)
+      const NOTIF_NOGO_TRICKY = [
+        { tag: '重要推薦', app: 'ShortTok', title: '必看爆紅短片！朋友都在轉發', icon: '📌', tone: 'blue' },
+        { tag: '重要通知', app: '購物商城', title: '限時 10 分鐘！專屬免運券快過期', icon: '📌', tone: 'blue' },
+        { tag: '重要提醒', app: '峽谷對決', title: '賽季結算倒數！快上線領免費造型', icon: '📌', tone: 'blue' },
+        { tag: '緊急訊息', app: 'IGram', title: '有人在留言區標記了你，快去看看', icon: '📌', tone: 'blue' },
+        { tag: '精選訊息', app: 'TubeShort', title: '你追蹤的創作者正在開直播！', icon: '📌', tone: 'blue' },
+        { tag: '重要邀請', app: '遊戲中心', title: '體力已經回滿囉，現在登入送抽獎', icon: '📌', tone: 'blue' }
+      ];
+
+      const NOTIF_MODES = {
+        beginner: {
+          label: '新手模式',
+          lifeStart: 3600,
+          lifeEnd: 2650,
+          delayStart: 1450,
+          delayEnd: 920,
+          stage2At: 8,
+          stage3At: 20,
+          tricky2: 0.25,
+          tricky3: 0.50,
+          burst2: 0,
+          burst3: 0
+        },
+        advanced: {
+          label: '進階模式',
+          lifeStart: 2800,
+          lifeEnd: 1950,
+          delayStart: 980,
+          delayEnd: 560,
+          stage2At: 5,
+          stage3At: 18,
+          tricky2: 0.45,
+          tricky3: 0.80,
+          burst2: 0.18,
+          burst3: 0.26
+        }
+      };
+
+      const notifState = {
+        mode: 'beginner', // 'beginner' | 'advanced'
+        running: false,
+        duration: 35,
+        timeLeft: 35,
+        score: 0,
+        goTotal: 0,
+        goHits: 0,
+        goMissed: 0,
+        nogoTotal: 0,
+        nogoFalseAlarms: 0,
+        reactionTimes: [],
+        activeItems: [],
+        nextId: 1,
+        spawnTimeout: null,
+        tickInterval: null
+      };
+
+      function showNotifFloat(text, isGood) {
+        const el = document.createElement('div');
+        el.className = `float-feedback px-3 py-1.5 rounded-full font-black text-sm shadow-lg ${
+          isGood ? 'bg-emerald-500 text-white' : 'bg-rose-600 text-white'
+        }`;
+        el.textContent = text;
+        notifFloatLayer.innerHTML = '';
+        notifFloatLayer.appendChild(el);
+      }
+
+      function updateNotifHud() {
+        notifScoreEl.textContent = String(notifState.score);
+        notifFalseEl.textContent = String(notifState.nogoFalseAlarms);
+        notifMissEl.textContent = String(notifState.goMissed);
+        notifTimeEl.textContent = String(Math.max(0, Math.ceil(notifState.timeLeft)));
+      }
+
+      function removeNotifItem(id, expired) {
+        const idx = notifState.activeItems.findIndex((item) => item.id === id);
+        if (idx === -1) return;
+        const item = notifState.activeItems[idx];
+        clearTimeout(item.expireTimer);
+        notifState.activeItems.splice(idx, 1);
+        if (item.el && item.el.parentNode) {
+          item.el.parentNode.removeChild(item.el);
+        }
+        if (expired && item.isGo && notifState.running) {
+          notifState.goMissed++;
+          updateNotifHud();
+          showNotifFloat('漏接重要訊息！', false);
+        }
+      }
+
+      function spawnNotification() {
+        if (!notifState.running) return;
+        const elapsed = notifState.duration - notifState.timeLeft;
+
+        // Mode-aware pacing (Beginner = slower & gentler; Advanced = faster & 80% lookalike decoys)
+        const cfg = NOTIF_MODES[notifState.mode];
+        const progress = Math.max(0, Math.min(1, elapsed / notifState.duration));
+        const lifetime = Math.round(cfg.lifeStart - progress * (cfg.lifeStart - cfg.lifeEnd));
+        let nextDelay = Math.round(cfg.delayStart - progress * (cfg.delayStart - cfg.delayEnd));
+        let stage = 1;
+        let trickyChance = 0.0;
+        if (elapsed >= cfg.stage3At) {
+          stage = 3;
+          trickyChance = cfg.tricky3;
+          notifLevelTag.textContent = `${cfg.label} • 階段 3：高混淆衝刺！`;
+          notifLevelTag.className = 'text-[11px] font-black text-rose-300 mt-0.5';
+          if (cfg.burst3 > 0 && notifState.activeItems.length < 3 && Math.random() < cfg.burst3) {
+            nextDelay = 310;
+          }
+        } else if (elapsed >= cfg.stage2At) {
+          stage = 2;
+          trickyChance = cfg.tricky2;
+          notifLevelTag.textContent = `${cfg.label} • 階段 2：加速干擾！`;
+          notifLevelTag.className = 'text-[11px] font-black text-amber-300 mt-0.5';
+          if (cfg.burst2 > 0 && notifState.activeItems.length < 3 && Math.random() < cfg.burst2) {
+            nextDelay = 360;
+          }
+        } else {
+          notifLevelTag.textContent = `${cfg.label} • 階段 1：暖身期`;
+          notifLevelTag.className = 'text-[11px] font-bold text-sky-300 mt-0.5';
+        }
+
+        // Keep max 4 cards visible on phone screen (prefer clearing oldest distractor first so Go cards aren't unfairly cut short)
+        if (notifState.activeItems.length >= 4) {
+          const oldestNoGo = notifState.activeItems.find((it) => !it.isGo);
+          removeNotifItem((oldestNoGo || notifState.activeItems[0]).id, true);
+        }
+
+        const isGo = Math.random() < 0.34;
+        const id = notifState.nextId++;
+        const spawnedAt = performance.now();
+
+        let data;
+        let cardStyle;
+        let badgeStyle;
+        if (isGo) {
+          notifState.goTotal++;
+          const pick = NOTIF_GO_POOL[Math.floor(Math.random() * NOTIF_GO_POOL.length)];
+          data = { tag: '重要訊息', ...pick };
+          cardStyle = 'bg-sky-50 border-2 border-sky-400 text-slate-900';
+          badgeStyle = 'bg-sky-600 text-white';
+        } else {
+          notifState.nogoTotal++;
+          const useTricky = Math.random() < trickyChance;
+          if (useTricky) {
+            data = NOTIF_NOGO_TRICKY[Math.floor(Math.random() * NOTIF_NOGO_TRICKY.length)];
+            // Visually very similar to real important message in stage 2 & 3!
+            cardStyle = stage === 3
+              ? 'bg-sky-50/95 border-2 border-sky-300 text-slate-900'
+              : 'bg-indigo-50 border-2 border-indigo-300 text-slate-900';
+            badgeStyle = stage === 3 ? 'bg-blue-600 text-white' : 'bg-indigo-600 text-white';
+          } else {
+            data = NOTIF_NOGO_EASY[Math.floor(Math.random() * NOTIF_NOGO_EASY.length)];
+            const toneMap = {
+              pink: ['bg-rose-50 border border-rose-200 text-slate-900', 'bg-rose-500 text-white'],
+              purple: ['bg-purple-50 border border-purple-200 text-slate-900', 'bg-purple-600 text-white'],
+              emerald: ['bg-emerald-50 border border-emerald-200 text-slate-900', 'bg-emerald-600 text-white'],
+              orange: ['bg-amber-50 border border-amber-200 text-slate-900', 'bg-orange-500 text-white'],
+              slate: ['bg-white border border-slate-200 text-slate-900', 'bg-slate-600 text-white']
+            };
+            [cardStyle, badgeStyle] = toneMap[data.tone] || toneMap.slate;
+          }
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `notif-enter relative w-full text-left rounded-2xl p-3 shadow-lg active:scale-[0.98] transition cursor-pointer overflow-hidden ${cardStyle}`;
+        btn.innerHTML = `
+          <div class="flex items-start gap-2.5">
+            <div class="text-xl shrink-0 mt-0.5">${data.icon}</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-1 mb-0.5">
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-black tracking-wide ${badgeStyle}">${data.tag}</span>
+                <span class="text-[10px] font-bold text-slate-400">${data.app} • 剛剛</span>
+              </div>
+              <div class="text-xs sm:text-sm font-bold text-slate-800 leading-snug truncate">${data.title}</div>
+            </div>
+          </div>
+          <div class="absolute bottom-0 left-0 h-1 bg-black/15 w-full">
+            <div class="notif-bar h-full ${isGo ? 'bg-sky-500' : 'bg-slate-400/70'}" style="width:100%; transition: width ${lifetime}ms linear;"></div>
+          </div>
+        `;
+
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          if (!notifState.running) return;
+          const rt = Math.round(performance.now() - spawnedAt);
+          if (isGo) {
+            notifState.goHits++;
+            notifState.reactionTimes.push(rt);
+            const speedBonus = Math.max(0, Math.round((lifetime - rt) / 40));
+            notifState.score += 100 + speedBonus;
+            sound.playCorrect(notifState.goHits);
+            showNotifFloat(`✓ +${100 + speedBonus}`, true);
+          } else {
+            notifState.nogoFalseAlarms++;
+            notifState.score = Math.max(0, notifState.score - 80);
+            sound.playWrong();
+            showNotifFloat('✗ 忍住！這不是重要訊息 -80', false);
+            phoneFrame.classList.remove('shake-x');
+            void phoneFrame.offsetWidth;
+            phoneFrame.classList.add('shake-x');
+          }
+          updateNotifHud();
+          removeNotifItem(id, false);
+        });
+
+        notifFeed.prepend(btn);
+        // Trigger progress bar shrink on next frame
+        requestAnimationFrame(() => {
+          const bar = btn.querySelector('.notif-bar');
+          if (bar) bar.style.width = '0%';
+        });
+
+        sound.playPopNotif(isGo);
+
+        const expireTimer = setTimeout(() => {
+          removeNotifItem(id, true);
+        }, lifetime);
+
+        notifState.activeItems.push({ id, isGo, el: btn, expireTimer });
+        notifState.spawnTimeout = setTimeout(spawnNotification, nextDelay);
+      }
+
+      function finishNotifGame() {
+        // Count any unclicked Go notifications still on screen when time runs out as missed
+        notifState.activeItems.forEach((item) => {
+          if (item.isGo) notifState.goMissed++;
+        });
+        stopNotifRuntime();
+        const falseRate = notifState.nogoTotal > 0
+          ? (notifState.nogoFalseAlarms / notifState.nogoTotal) * 100
+          : 0;
+        const hitRate = notifState.goTotal > 0
+          ? (notifState.goHits / notifState.goTotal) * 100
+          : 0;
+        const avgRt = notifState.reactionTimes.length > 0
+          ? Math.round(notifState.reactionTimes.reduce((a, b) => a + b, 0) / notifState.reactionTimes.length)
+          : null;
+
+        notifResHitCount.textContent = `${notifState.goHits} 次`;
+        notifResHitDetail.textContent = `共出現 ${notifState.goTotal} 則重要訊息（命中率 ${hitRate.toFixed(0)}%）`;
+        notifResFalseRate.textContent = `${falseRate.toFixed(1)}%`;
+        notifResFalseDetail.textContent = `誤點 ${notifState.nogoFalseAlarms} / ${notifState.nogoTotal} 則干擾`;
+        notifResMissCount.textContent = `${notifState.goMissed} 則`;
+        notifResScore.textContent = String(notifState.score);
+        notifResRt.textContent = avgRt !== null ? `平均反應：${avgRt} ms` : '平均反應：-- ms';
+
+        if (falseRate <= 10 && hitRate >= 70) {
+          notifGradeBadge.textContent = '🛡️ 抗干擾大師';
+          notifResultTitle.textContent = '超強反應抑制！';
+          notifResultInsight.textContent = '即使誘餌通知越跳越快，你也能先停半秒再判斷。在生活中代表你不容易被手機紅點牽著鼻子走！';
+          sound.playResult('win');
+        } else if (falseRate <= 28) {
+          notifGradeBadge.textContent = '⚖️ 表現穩健';
+          notifResultTitle.textContent = '偶爾還是會手滑喔！';
+          notifResultInsight.textContent = '大部分干擾通知你都忍住了，但遇到「偽裝成重要」的誘餌時容易反射點擊。試著養成看到通知先讀清楚標籤再點的習慣。';
+          sound.playResult('draw');
+        } else {
+          notifGradeBadge.textContent = '🚨 容易被通知牽著走';
+          notifResultTitle.textContent = '大腦太想立刻點開了！';
+          notifResultInsight.textContent = '誤點率偏高，代表看到刺激就很容易反射動作。平時可以把非必要 App 的推播關掉，幫大腦減少被通知打斷的機會！';
+          sound.playResult('lose');
+        }
+
+        hubStatNotif.textContent = `${NOTIF_MODES[notifState.mode].label}：正確 ${notifState.goHits}・誤點率 ${falseRate.toFixed(1)}%・漏接 ${notifState.goMissed}`;
+
+        notifStartCard.classList.add('hidden');
+        notifResultCard.classList.remove('hidden');
+        notifOverlay.classList.remove('hidden');
+      }
+
+      function startNotifGame() {
+        sound.ensure();
+        stopNotifRuntime();
+
+        notifState.running = true;
+        notifState.timeLeft = notifState.duration;
+        notifState.score = 0;
+        notifState.goTotal = 0;
+        notifState.goHits = 0;
+        notifState.goMissed = 0;
+        notifState.nogoTotal = 0;
+        notifState.nogoFalseAlarms = 0;
+        notifState.reactionTimes = [];
+        notifFeed.innerHTML = '';
+        notifFloatLayer.innerHTML = '';
+
+        updateNotifHud();
+        notifOverlay.classList.add('hidden');
+        notifStartCard.classList.add('hidden');
+        notifResultCard.classList.add('hidden');
+
+        notifState.tickInterval = setInterval(() => {
+          notifState.timeLeft -= 0.1;
+          updateNotifHud();
+          if (notifState.timeLeft <= 0) {
+            finishNotifGame();
+          }
+        }, 100);
+
+        notifState.spawnTimeout = setTimeout(spawnNotification, 350);
+      }
+
+      function stopNotifRuntime() {
+        notifState.running = false;
+        if (notifState.spawnTimeout) { clearTimeout(notifState.spawnTimeout); notifState.spawnTimeout = null; }
+        if (notifState.tickInterval) { clearInterval(notifState.tickInterval); notifState.tickInterval = null; }
+        notifState.activeItems.forEach((item) => clearTimeout(item.expireTimer));
+        notifState.activeItems = [];
+      }
+
+      function setNotifMode(newMode) {
+        if (!NOTIF_MODES[newMode]) return;
+        notifState.mode = newMode;
+        const isBeg = newMode === 'beginner';
+
+        document.querySelectorAll('.notif-mode-btn').forEach((b) => {
+          const active = b.getAttribute('data-notif-mode') === newMode;
+          b.className = active
+            ? `notif-mode-btn px-2 py-0.5 rounded-lg transition ${isBeg ? 'bg-emerald-500' : 'bg-rose-500'} text-white shadow-sm cursor-pointer`
+            : 'notif-mode-btn px-2 py-0.5 rounded-lg transition text-slate-300 hover:bg-white/10 cursor-pointer';
+        });
+
+        document.querySelectorAll('.notif-mode-card-btn').forEach((b) => {
+          const m = b.getAttribute('data-notif-mode');
+          const active = m === newMode;
+          const isSmall = b.classList.contains('text-xs');
+          if (active) {
+            b.className = isSmall
+              ? `notif-mode-card-btn py-1.5 px-2 rounded-xl border-2 ${m === 'beginner' ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-rose-500 bg-rose-50 text-rose-900'} font-black text-xs transition cursor-pointer`
+              : `notif-mode-card-btn py-2 px-3 rounded-2xl border-2 ${m === 'beginner' ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-rose-500 bg-rose-50 text-rose-900'} font-black text-sm shadow-sm transition cursor-pointer`;
+          } else {
+            b.className = isSmall
+              ? 'notif-mode-card-btn py-1.5 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-sky-300 font-black text-xs transition cursor-pointer'
+              : 'notif-mode-card-btn py-2 px-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-600 hover:border-sky-300 font-black text-sm transition cursor-pointer';
+          }
+        });
+
+        if (notifState.running) {
+          startNotifGame();
+        }
+      }
+
+      document.querySelectorAll('.notif-mode-btn, .notif-mode-card-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setNotifMode(btn.getAttribute('data-notif-mode')));
+      });
+      notifStartBtn.addEventListener('click', startNotifGame);
+      notifRestartBtn.addEventListener('click', startNotifGame);
+
+      // ============================================================
+      // GAME 3: 顏色大亂鬥 (Stroop 干擾控制)
+      // ============================================================
+      const STROOP_COLORS = [
+        { key: 'red', label: '紅', hex: '#ef4444' },
+        { key: 'blue', label: '藍', hex: '#2563eb' },
+        { key: 'green', label: '綠', hex: '#10b981' },
+        { key: 'yellow', label: '黃', hex: '#eab308' }
+      ];
+
+      const stroopProgEl = document.getElementById('stroopProgEl');
+      const stroopStreakEl = document.getElementById('stroopStreakEl');
+      const stroopErrEl = document.getElementById('stroopErrEl');
+      const stroopSpeedTag = document.getElementById('stroopSpeedTag');
+      const stroopTimeBar = document.getElementById('stroopTimeBar');
+      const stroopCard = document.getElementById('stroopCard');
+      const stroopWord = document.getElementById('stroopWord');
+      const stroopFeedback = document.getElementById('stroopFeedback');
+      const stroopOverlay = document.getElementById('stroopOverlay');
+      const stroopStartCard = document.getElementById('stroopStartCard');
+      const stroopResultCard = document.getElementById('stroopResultCard');
+      const stroopStartBtn = document.getElementById('stroopStartBtn');
+      const stroopRestartBtn = document.getElementById('stroopRestartBtn');
+      const stroopGradeBadge = document.getElementById('stroopGradeBadge');
+      const stroopResultTitle = document.getElementById('stroopResultTitle');
+      const stroopResultInsight = document.getElementById('stroopResultInsight');
+      const stroopResRt = document.getElementById('stroopResRt');
+      const stroopResFastest = document.getElementById('stroopResFastest');
+      const stroopResErrRate = document.getElementById('stroopResErrRate');
+      const stroopResErrDetail = document.getElementById('stroopResErrDetail');
+      const stroopResCorrect = document.getElementById('stroopResCorrect');
+      const stroopResMaxStreak = document.getElementById('stroopResMaxStreak');
+
+      const stroopState = {
+        running: false,
+        totalQuestions: 25,
+        index: 0,
+        correct: 0,
+        errors: 0,
+        streak: 0,
+        maxStreak: 0,
+        reactionTimes: [],
+        currentInkKey: 'blue',
+        questionStartTs: 0,
+        questionLimitMs: 2800,
+        rafId: null,
+        locked: false,
+        nextTimeout: null
+      };
+
+      function updateStroopHud() {
+        stroopProgEl.textContent = `${Math.min(stroopState.index, stroopState.totalQuestions)}/${stroopState.totalQuestions}`;
+        stroopStreakEl.textContent = String(stroopState.streak);
+        stroopErrEl.textContent = String(stroopState.errors);
+      }
+
+      function nextStroopQuestion() {
+        if (!stroopState.running) return;
+        if (stroopState.index >= stroopState.totalQuestions) {
+          finishStroopGame();
+          return;
+        }
+
+        stroopState.locked = false;
+        stroopState.index++;
+        updateStroopHud();
+
+        // Speed ramps up every 5 questions (2800ms -> 2300ms -> 1900ms -> 1550ms -> 1250ms)
+        const level = Math.min(5, Math.floor((stroopState.index - 1) / 5) + 1);
+        const limits = [2800, 2300, 1900, 1550, 1250];
+        stroopState.questionLimitMs = limits[level - 1];
+        stroopSpeedTag.textContent = `Lv.${level} (${(stroopState.questionLimitMs / 1000).toFixed(2)}秒)`;
+
+        // 82% incongruent (word meaning != ink color) to maximize Stroop interference
+        const inkObj = STROOP_COLORS[Math.floor(Math.random() * STROOP_COLORS.length)];
+        let wordObj;
+        if (Math.random() < 0.82) {
+          const others = STROOP_COLORS.filter((c) => c.key !== inkObj.key);
+          wordObj = others[Math.floor(Math.random() * others.length)];
+        } else {
+          wordObj = inkObj;
+        }
+
+        stroopState.currentInkKey = inkObj.key;
+        stroopWord.textContent = wordObj.label;
+        stroopWord.style.color = inkObj.hex;
+        stroopWord.classList.remove('stroop-word-pop');
+        void stroopWord.offsetWidth;
+        stroopWord.classList.add('stroop-word-pop');
+        stroopFeedback.textContent = '';
+
+        stroopState.questionStartTs = performance.now();
+        if (stroopState.rafId) cancelAnimationFrame(stroopState.rafId);
+
+        const tickBar = (now) => {
+          if (!stroopState.running || stroopState.locked) return;
+          const elapsed = now - stroopState.questionStartTs;
+          const remain = Math.max(0, 1 - elapsed / stroopState.questionLimitMs);
+          stroopTimeBar.style.width = `${(remain * 100).toFixed(1)}%`;
+          if (elapsed >= stroopState.questionLimitMs) {
+            handleStroopAnswer(null, true);
+            return;
+          }
+          stroopState.rafId = requestAnimationFrame(tickBar);
+        };
+        stroopState.rafId = requestAnimationFrame(tickBar);
+      }
+
+      function handleStroopAnswer(colorKey, isTimeout = false) {
+        if (!stroopState.running || stroopState.locked) return;
+        stroopState.locked = true;
+        if (stroopState.rafId) { cancelAnimationFrame(stroopState.rafId); stroopState.rafId = null; }
+
+        const rt = Math.round(performance.now() - stroopState.questionStartTs);
+
+        if (!isTimeout && colorKey === stroopState.currentInkKey) {
+          stroopState.correct++;
+          stroopState.streak++;
+          stroopState.maxStreak = Math.max(stroopState.maxStreak, stroopState.streak);
+          stroopState.reactionTimes.push(rt);
+          sound.playCorrect(stroopState.streak);
+          stroopFeedback.textContent = `✓ 正確！${rt} ms`;
+          stroopFeedback.className = 'absolute bottom-3 text-xs sm:text-sm font-black h-5 text-emerald-600';
+        } else {
+          stroopState.errors++;
+          stroopState.streak = 0;
+          sound.playWrong();
+          stroopFeedback.textContent = isTimeout ? '⏱ 超時了！要看字體顏色！' : '✗ 選字體顏色，不是字的意思！';
+          stroopFeedback.className = 'absolute bottom-3 text-xs sm:text-sm font-black h-5 text-rose-600';
+          stroopCard.classList.remove('shake-x');
+          void stroopCard.offsetWidth;
+          stroopCard.classList.add('shake-x');
+        }
+
+        updateStroopHud();
+        stroopState.nextTimeout = setTimeout(nextStroopQuestion, 260);
+      }
+
+      function finishStroopGame() {
+        stopStroopRuntime();
+        const errRate = (stroopState.errors / stroopState.totalQuestions) * 100;
+        const avgRt = stroopState.reactionTimes.length > 0
+          ? Math.round(stroopState.reactionTimes.reduce((a, b) => a + b, 0) / stroopState.reactionTimes.length)
+          : null;
+        const fastestRt = stroopState.reactionTimes.length > 0
+          ? Math.min(...stroopState.reactionTimes)
+          : null;
+
+        stroopResRt.textContent = avgRt !== null ? `${avgRt} ms` : '-- ms';
+        stroopResFastest.textContent = fastestRt !== null ? `最快單題：${fastestRt} ms` : '最快單題：-- ms';
+        stroopResErrRate.textContent = `${errRate.toFixed(1)}%`;
+        stroopResErrDetail.textContent = `錯 ${stroopState.errors} / ${stroopState.totalQuestions} 題`;
+        stroopResCorrect.textContent = `${stroopState.correct} / ${stroopState.totalQuestions}`;
+        stroopResMaxStreak.textContent = String(stroopState.maxStreak);
+
+        if (errRate <= 12 && avgRt !== null && avgRt <= 850) {
+          stroopGradeBadge.textContent = '⚡ 專注神人';
+          stroopResultTitle.textContent = '超強干擾控制！';
+          stroopResultInsight.textContent = '大腦壓制自動反應的速度又快又準！就像滑短影音時，能瞬間把注意力拉回「我本來要做什麼」。';
+          sound.playResult('win');
+        } else if (errRate <= 28) {
+          stroopGradeBadge.textContent = '🎯 表現不錯';
+          stroopResultTitle.textContent = '加速時差點被字義騙到！';
+          stroopResultInsight.textContent = '前段很穩，但時間縮短時大腦容易切回「讀字」的自動模式。多練習刻意暫停，能讓專注力更穩。';
+          sound.playResult('draw');
+        } else {
+          stroopGradeBadge.textContent = '🌀 容易進入自動模式';
+          stroopResultTitle.textContent = '大腦自動反應搶先一步！';
+          stroopResultInsight.textContent = '在高速干擾下很容易照著直覺選。對應日常滑手機，就是手比腦快一直滑「下一支」，記得給自己一個停頓點！';
+          sound.playResult('lose');
+        }
+
+        hubStatStroop.textContent = `最近紀錄：${avgRt !== null ? avgRt + ' ms' : '--'}・錯誤率 ${errRate.toFixed(1)}%`;
+
+        stroopStartCard.classList.add('hidden');
+        stroopResultCard.classList.remove('hidden');
+        stroopOverlay.classList.remove('hidden');
+      }
+
+      function startStroopGame() {
+        sound.ensure();
+        stopStroopRuntime();
+        stroopState.running = true;
+        stroopState.index = 0;
+        stroopState.correct = 0;
+        stroopState.errors = 0;
+        stroopState.streak = 0;
+        stroopState.maxStreak = 0;
+        stroopState.reactionTimes = [];
+        stroopState.locked = false;
+
+        updateStroopHud();
+        stroopOverlay.classList.add('hidden');
+        stroopStartCard.classList.add('hidden');
+        stroopResultCard.classList.add('hidden');
+        nextStroopQuestion();
+      }
+
+      function stopStroopRuntime() {
+        stroopState.running = false;
+        stroopState.locked = true;
+        if (stroopState.rafId) { cancelAnimationFrame(stroopState.rafId); stroopState.rafId = null; }
+        if (stroopState.nextTimeout) { clearTimeout(stroopState.nextTimeout); stroopState.nextTimeout = null; }
+      }
+
+      document.querySelectorAll('.stroop-choice-btn').forEach((btn) => {
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          handleStroopAnswer(btn.getAttribute('data-color'), false);
+        });
+      });
+      stroopStartBtn.addEventListener('click', startStroopGame);
+      stroopRestartBtn.addEventListener('click', startStroopGame);
+
+      // ============================================================
+      // UNIFIED KEYBOARD HANDLER (Scoped per Active View)
+      // ============================================================
+      const pressedKeys = new Set();
+
+      function getKeyId(e) {
+        if (e.code === 'ShiftLeft' || (e.key === 'Shift' && e.location === 1)) return 'ShiftLeft';
+        if (e.code === 'ShiftRight' || (e.key === 'Shift' && e.location === 2)) return 'ShiftRight';
+        return e.code;
+      }
+
+      window.addEventListener('keydown', (e) => {
+        const keyId = getKeyId(e);
+
+        if (activeView === 'balloon') {
+          if (balloonState.mode === '1p' && keyId === 'Space') {
+            e.preventDefault();
+            if (e.repeat || pressedKeys.has(keyId)) return;
+            pressedKeys.add(keyId);
+            if (balloonState.phase === 'playing') {
+              pumpBtn.classList.add('pressed');
+              handlePumpP1();
+            }
+          } else if (balloonState.mode === '2p' && (keyId === 'KeyA' || keyId === 'ShiftLeft')) {
+            e.preventDefault();
+            if (e.repeat || pressedKeys.has(keyId)) return;
+            pressedKeys.add(keyId);
+            if (balloonState.phase === 'playing') {
+              pumpBtnP1.classList.add('pressed');
+              handlePumpP1();
+            }
+          } else if (balloonState.mode === '2p' && (keyId === 'KeyL' || keyId === 'ShiftRight')) {
+            e.preventDefault();
+            if (e.repeat || pressedKeys.has(keyId)) return;
+            pressedKeys.add(keyId);
+            if (balloonState.phase === 'playing') {
+              pumpBtnP2.classList.add('pressed');
+              handlePumpP2();
+            }
+          } else if (keyId === 'Enter') {
+            if (balloonState.phase === 'idle' || balloonState.phase === 'ended') {
+              e.preventDefault();
+              startBalloonRound();
+            }
+          }
+        } else if (activeView === 'stroop' && stroopState.running && !stroopState.locked) {
+          const map = { Digit1: 'red', Digit2: 'blue', Digit3: 'green', Digit4: 'yellow' };
+          if (map[keyId]) {
+            e.preventDefault();
+            handleStroopAnswer(map[keyId], false);
+          }
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        const keyId = getKeyId(e);
+        pressedKeys.delete(keyId);
+        if (e.key === 'Shift' && !e.shiftKey) {
+          pressedKeys.delete('ShiftLeft');
+          pressedKeys.delete('ShiftRight');
+          pumpBtnP1.classList.remove('pressed');
+          pumpBtnP2.classList.remove('pressed');
+        }
+        if (keyId === 'Space') pumpBtn.classList.remove('pressed');
+        else if (keyId === 'KeyA' || keyId === 'ShiftLeft') pumpBtnP1.classList.remove('pressed');
+        else if (keyId === 'KeyL' || keyId === 'ShiftRight') pumpBtnP2.classList.remove('pressed');
+      });
+
+      window.addEventListener('blur', () => {
+        pressedKeys.clear();
+        pumpBtn.classList.remove('pressed');
+        pumpBtnP1.classList.remove('pressed');
+        pumpBtnP2.classList.remove('pressed');
+      });
+
+      window.onload = () => {
+        initScenery();
+        syncMuteButtons();
+      };
+    })();
+  </script>
+</body>
+</html>
